@@ -1740,7 +1740,7 @@ function demoData(){
     {id:"ex10",name:"Наталья, мастер маникюра",source:"vk",niche:"Бьюти",status:"lost",touches:2,lastTouch:d(-9),reason:"Не ответила на сообщение и напоминание",history:[]},
   ];
   tasks=[{id:"tx1",leadId:"ex2",title:"Отправить схему бота",kind:"task",due:t,time:"19:00"},{id:"tx2",leadId:"ex8",title:"Напомнить про остаток",kind:"task",due:d(1)},{id:"tx3",leadId:"ex5",title:"Созвон по текстам клуба",kind:"call",due:d(2),time:"12:00"}];
-  config={goal:150000};
+  config={goal:150000,fund:{life:90000,cushM:2,check:15000,tax:4,months:6,start:"2026-12",variant:"B",items:[{title:"Новый ноутбук",price:120000},{title:"Курс по продажам",price:40000}],saves:[]}};
   all=all.map(CRM.normalize);
 }
 render();
