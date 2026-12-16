@@ -109,8 +109,8 @@ function setWebhook() {
  * Ссылки впиши в PAGE_URL и CODE_URL перед запуском или поправь потом в таблице.
  */
 function setupSheets() {
-  const PAGE_URL = 'ВСТАВИТЬ ССЫЛКУ НА СТРАНИЦУ';
-  const CODE_URL = 'ВСТАВИТЬ ССЫЛКУ НА КОД';
+  const PAGE_URL = 'https://kmerchalovdigital-crypto.github.io/novaskill-dashboard/';
+  const CODE_URL = 'https://github.com/kmerchalovdigital-crypto/novaskill-dashboard';
   let BOT_URL = 'https://t.me/ВСТАВИТЬ_ИМЯ_БОТА';
   try {
     const me = JSON.parse(UrlFetchApp.fetch('https://api.telegram.org/bot' + prop_('TOKEN') + '/getMe').getContentText());
