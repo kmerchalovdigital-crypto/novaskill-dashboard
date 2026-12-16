@@ -1,0 +1,1757 @@
+<title>СРМ техспеца — демо</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Раскладка: боковое меню + рабочая колонка; сверху деньги, ниже «Сегодня» и воронка; карточка клиента — панель справа. Тёмная тема основная. */
+:root{
+  color-scheme:dark;
+  --bg:#070D0B; --panel:#0E1714; --panel2:#121E1A; --line:#1C2B26; --ink:#E6F2EE; --muted:#83978F;
+  --accent:#22E39B; --accent2:#12B57A; --accent-soft:rgba(34,227,155,.12); --on-accent:#04110C; --glow:rgba(34,227,155,.45);
+  --hot:#FF6B86; --hot-soft:rgba(255,107,134,.13); --warm:#F2B84B; --warm-soft:rgba(242,184,75,.14);
+  --cold:#6AB2FF; --cold-soft:rgba(106,178,255,.14); --violet:#B08CFF; --violet-soft:rgba(176,140,255,.15);
+  --track:#16241F; --overlay:rgba(2,6,5,.6);
+  --fd:"Unbounded",system-ui,sans-serif; --fb:"Onest",system-ui,sans-serif; --fm:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#F1F5F3; --panel:#FFFFFF; --panel2:#FFFFFF; --line:#DCE5E1; --ink:#11201B; --muted:#5A6B65;
+    --accent:#0E8A66; --accent2:#0B6E52; --accent-soft:rgba(14,138,102,.1); --on-accent:#FFFFFF; --glow:rgba(14,138,102,0);
+    --hot:#C93A5C; --hot-soft:#FBE3EA; --warm:#A86A12; --warm-soft:#F8ECD6; --cold:#2F6FB0; --cold-soft:#E2EDF8; --violet:#6C48C9; --violet-soft:#ECE5FB;
+    --track:#E5ECE9; --overlay:rgba(10,20,17,.35);
+  }
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F1F5F3; --panel:#FFFFFF; --panel2:#FFFFFF; --line:#DCE5E1; --ink:#11201B; --muted:#5A6B65;
+  --accent:#0E8A66; --accent2:#0B6E52; --accent-soft:rgba(14,138,102,.1); --on-accent:#FFFFFF; --glow:rgba(14,138,102,0);
+  --hot:#C93A5C; --hot-soft:#FBE3EA; --warm:#A86A12; --warm-soft:#F8ECD6; --cold:#2F6FB0; --cold-soft:#E2EDF8; --violet:#6C48C9; --violet-soft:#ECE5FB;
+  --track:#E5ECE9; --overlay:rgba(10,20,17,.35);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--fb);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100%}
+aside{border-right:1px solid var(--line);padding-block:22px;padding-inline:14px;display:grid;align-content:start;gap:4px;position:sticky;top:env(safe-area-inset-top,0px);height:100vh}
+.logo{font:700 15px var(--fd);display:flex;gap:8px;align-items:center;margin:0 8px 18px}
+.logo i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 18px var(--glow)}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--muted);background:none;border:0;cursor:pointer;text-align:left;width:100%}
+.nav:hover{color:var(--ink)}
+.nav[aria-current="page"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)}
+.nav b{margin-left:auto;font:500 11px var(--fm);background:var(--hot);color:#fff;border-radius:999px;padding:1px 7px}
+.conn{font:11px var(--fm);color:var(--muted);margin:16px 8px 0}
+main{padding-block:22px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:grid;gap:16px;align-content:start;min-width:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 22px var(--fd);margin:0;text-wrap:balance}
+h2{font:500 11px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.date{color:var(--muted);font:12px var(--fm)}
+.btn{font-weight:500;font-size:13px;border-radius:9px;padding:8px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.o{background:transparent;color:var(--accent)}.btn.o:hover{background:var(--accent-soft)}
+.btn.g{background:transparent;border-color:var(--line);color:var(--muted)}.btn.g:hover{color:var(--ink)}
+.btn.d{background:transparent;border-color:var(--hot);color:var(--hot)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:default}
+a.btn{text-decoration:none;display:inline-block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+textarea{width:100%;resize:vertical;min-height:64px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.h span{font:12px var(--fm);color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi .lab{font:500 11px var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font:700 24px var(--fd);margin:8px 0 2px}
+.kpi .v small{font:500 13px var(--fb);color:var(--muted)}
+.kpi .s{font-size:12px;color:var(--muted)}.kpi .s b{color:var(--accent);font-weight:500}
+.prog{height:6px;background:var(--track);border-radius:4px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 10px var(--glow)}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:11px}
+.it.over{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
+.who{font-weight:600;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.who small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font:500 10px var(--fm);letter-spacing:.05em;text-transform:uppercase;padding:3px 7px;border-radius:6px;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+.k-call{background:var(--violet-soft);color:var(--violet)}.k-remind,.k-promise,.k-check,.k-later{background:var(--warm-soft);color:var(--warm)}
+.k-close{background:var(--hot-soft);color:var(--hot)}.k-draft{background:var(--cold-soft);color:var(--cold)}.k-review,.k-support{background:var(--violet-soft);color:var(--violet)}
+.red{color:var(--hot)}
+.funnel{display:grid;gap:9px}
+.st{display:grid;grid-template-columns:96px minmax(0,1fr) 96px;gap:10px;align-items:center;font-size:13px;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.tr{height:12px;background:var(--track);border-radius:6px;overflow:hidden}.tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.st .n{text-align:right;font:12px var(--fm);color:var(--muted)}.st .n b{color:var(--ink);font-weight:500}
+.note{color:var(--muted);font-size:12px;margin:0}
+.empty{color:var(--muted);font-size:13px;margin:0;padding:10px 0}
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.col h3{font:500 11px var(--fm);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.col h3.r{color:var(--hot)}
+.task{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:13px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+.task small{display:block;color:var(--muted);font-size:11px;font-family:var(--fm)}
+.task input{margin-top:3px}
+.chart{width:100%;height:200px;display:block}
+.donut{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center}
+.leg{display:grid;gap:7px;font-size:13px}.leg div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center}.leg i{width:10px;height:10px;border-radius:3px}.leg b{font:500 12px var(--fm)}
+/* клиенты */
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tab{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 12px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .n{font:11px var(--fm);margin-left:5px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input[type=search]{flex:1 1 220px}
+.tablebox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--accent-soft)}
+td .sub{display:block;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;border-radius:999px;padding:2px 9px;background:var(--track);color:var(--muted);white-space:nowrap}
+.p-talk,.p-demo,.p-contract{background:var(--accent-soft);color:var(--accent)}.p-prepaid,.p-delivered{background:var(--violet-soft);color:var(--violet)}
+.p-paid{background:var(--accent);color:var(--on-accent)}.p-lost,.p-skip{background:var(--hot-soft);color:var(--hot)}.p-later{background:var(--cold-soft);color:var(--cold)}.p-sent,.p-wait,.p-ready{background:var(--warm-soft);color:var(--warm)}
+.mono{font:12px var(--fm)}
+.dup{font:11px var(--fm);color:var(--hot);border:1px solid var(--hot);border-radius:4px;padding:0 5px}
+/* панель карточки */
+.overlay{position:fixed;inset:0;background:var(--overlay);z-index:20;display:flex;justify-content:flex-end}
+.drawer{background:var(--bg);border-left:1px solid var(--line);width:min(760px,100%);height:100%;overflow:auto;padding-block:calc(18px + env(safe-area-inset-top,0px)) calc(28px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));display:grid;gap:14px;align-content:start}
+.modal{margin:auto;width:min(620px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.dh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dh h1{font-size:18px;flex:1 1 240px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.agreed{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--accent-soft);border-radius:10px;padding:10px 12px}
+.agreed textarea{background:transparent;border:0;padding:0;min-height:54px}
+.lbl{font:500 11px var(--fm);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:4px;display:block}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+label.f input,label.f select{width:100%}
+.deal{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.steps{display:flex;gap:4px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--track)}.steps i.on{background:var(--accent);box-shadow:0 0 8px var(--glow)}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;font-size:13px}.kv span{color:var(--muted)}
+.hist{display:grid;gap:6px;font-size:13px;max-height:360px;overflow:auto}
+.hist div{display:grid;grid-template-columns:42px 16px minmax(0,1fr);gap:6px;align-items:start}
+.hist .d{font:11px var(--fm);color:var(--muted);padding-top:2px}
+.hist .s{color:var(--muted)}.hist .dr{color:var(--cold)}.hist .in{color:var(--ink)}.hist .m{color:var(--accent)}
+.notes{white-space:pre-wrap;font-size:13px;color:var(--ink);max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.warn{font-size:13px;color:var(--hot);background:var(--hot-soft);border-radius:8px;padding:8px 12px;margin:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:13px}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts input[type=number]{width:52px;padding:2px 6px}
+.res{font:700 22px var(--fd)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:40;max-width:calc(100% - 32px)}
+.demo{font-size:12px;color:var(--warm);background:var(--warm-soft);border-radius:8px;padding:6px 10px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.cols{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;height:auto;display:flex;overflow-x:auto;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-right:0;border-bottom:1px solid var(--line)}
+  .logo,.conn{display:none}.nav{flex:none;width:auto}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .kpi .v{font-size:17px}.kpi{padding:12px}.it{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}
+  .plan,.f2,.opts{grid-template-columns:minmax(0,1fr)}.donut{grid-template-columns:100px minmax(0,1fr)}
+  .st{grid-template-columns:84px minmax(0,1fr) 80px}
+}
+@media (prefers-reduced-motion:no-preference){.tr i,.prog i{transition:width .3s}}
+/* аналитика */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;background:var(--panel)}
+.seg button{background:none;border:0;border-radius:7px;padding:6px 12px;color:var(--muted);cursor:pointer;font-size:13px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.insight{display:grid;gap:8px;border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:linear-gradient(135deg,var(--accent-soft),transparent 70%),var(--panel)}
+.insight p{margin:0;font-size:14px}.insight b{color:var(--accent);font-weight:600}.insight .bad{color:var(--hot)}
+.insight .big{font:600 17px/1.35 var(--fd);text-wrap:balance}
+.bars{display:grid;gap:12px}
+.br{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:12px;align-items:center;font-size:13px}
+.br .nm{font-weight:600;overflow-wrap:anywhere}.br .nm small{display:block;font:11px var(--fm);color:var(--muted);font-weight:400}
+.br .val{text-align:right;font:12px var(--fm);color:var(--muted)}.br .val b{color:var(--ink);font:600 15px var(--fd)}
+.br.dim{opacity:.55}
+.sb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--track)}
+.sb i{display:block;height:100%}
+.sb .a{background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 10px var(--glow)}.sb .w{background:var(--warm);opacity:.75}.sb .z{background:color-mix(in srgb,var(--muted) 28%,transparent)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}.lg span{display:flex;gap:6px;align-items:center}.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;align-items:end;height:150px;position:relative;padding-top:6px}
+.dc{height:100%;position:relative;cursor:default}
+.dc .m{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:3px 3px 1px 1px;min-height:2px}
+.dc .r{position:absolute;left:25%;right:25%;bottom:0;background:var(--warm);border-radius:2px 2px 0 0}
+.dc.we .m{opacity:.6}.dc.zero .m{background:var(--track)}
+.dc.today .m{box-shadow:0 0 12px var(--glow)}
+.goal{position:absolute;left:0;right:0;border-top:1px dashed var(--warm);pointer-events:none}
+.goal span{position:absolute;right:0;top:-16px;font:10px var(--fm);color:var(--warm)}
+.dlab{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;font:10px var(--fm);color:var(--muted);margin-top:6px;text-align:center}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.mini div{border:1px solid var(--line);border-radius:10px;padding:10px}.mini b{display:block;font:700 18px var(--fd)}.mini span{font-size:12px;color:var(--muted)}
+.split{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:10px 0}
+.split i{display:flex;align-items:center;justify-content:center;font:600 11px var(--fm);color:var(--on-accent)}
+.mbars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;height:170px}
+.mb{display:grid;align-content:end;height:100%;gap:0;text-align:center}
+.mb .v{font:11px var(--fm);color:var(--ink);margin-bottom:4px}
+.mb .f{background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:5px 5px 0 0}.mb .p{background:var(--violet);opacity:.85}
+.mb .f:only-child,.mb .p:last-child{border-radius:5px 5px 0 0}
+.mb.cur .f,.mb.cur .p{box-shadow:0 0 14px var(--glow)}
+.mlab{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;text-align:center;font:11px var(--fm);color:var(--muted);margin-top:6px}
+.delta{font:11px var(--fm);margin-left:6px}.delta.up{color:var(--accent)}.delta.dn{color:var(--hot)}
+.kv3{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;font-size:13px;align-items:baseline}.kv3 span{color:var(--muted)}.kv3 .pm{font:11px var(--fm);color:var(--muted);text-align:right}
+@media (max-width:720px){.br{grid-template-columns:minmax(0,1fr) auto}.br .sb{grid-column:1/-1;order:3}.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.days{height:120px;gap:2px}.insight .big{font-size:15px}}
+@media (prefers-reduced-motion:no-preference){.dc .m,.mb .f,.mb .p,.sb i{transition:height .3s,width .3s}}
+</style>
+
+<div class="app">
+  <aside>
+    <div class="logo"><i></i>СРМ техспеца</div>
+    <button class="nav" data-view="today">Сегодня <b id="navToday" hidden></b></button>
+    <button class="nav" data-view="clients">Клиенты</button>
+    <button class="nav" data-view="planner">Планер</button>
+    <button class="nav" data-view="money">Деньги и итоги</button>
+    <button class="nav" data-view="stats">Аналитика</button>
+    <button class="nav" data-view="fund">Фонд</button>
+    <button class="nav" data-view="calc">Калькулятор</button>
+    <button class="nav" data-view="settings">Настройки</button>
+    <div class="conn" id="conn">Подключаю базу…</div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="layer"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* СРМ техспеца: чистая логика без DOM и базы. Даты — строки YYYY-MM-DD. */
+(function (root) {
+  "use strict";
+  const CRM = { version: 1 };
+
+  /* ---------- справочники ---------- */
+  CRM.STATUSES = [
+    ["new", "Не разобран"], ["ready", "Можно писать"], ["sent", "Написал"], ["wait", "Жду ответа"],
+    ["talk", "В диалоге"], ["demo", "Скинул демо"], ["contract", "Договор"], ["prepaid", "Предоплата"],
+    ["delivered", "Сдан"], ["paid", "Оплачен"], ["later", "Отложен"], ["skip", "Пропущен"], ["lost", "Отказ"],
+  ];
+  CRM.ST = Object.fromEntries(CRM.STATUSES);
+  CRM.DEAL_STATUSES = [["offer", "Предложил цену"], ["contract", "Договор"], ["prepaid", "Предоплата"], ["delivered", "Сдан"], ["paid", "Оплачен"], ["cancelled", "Отменён"]];
+  CRM.DEFAULT_RULES = { tgbot: { check: 1 }, default: { remind: 3, close: 3 }, talk: 1, later: 30, demoGap: 3, demoMax: 2 };
+  const AUTO_DUE = new Set(["sent", "wait", "talk", "demo", "later"]);
+  const REPLY_ST = new Set(["talk", "demo", "contract", "prepaid", "delivered", "paid"]);
+  const SILENT = /ответа нет|не ответ|молч|нет ответа|не ответил|не ответила|не отвечает|не отвечают|перестал[аи]? отвечать|без ответа|не прочит|тишина|игнор|не реагир|проигнор|ни ответа|заблокир|пожаловал/i;
+  const NO_NEXT = new Set(["paid", "lost", "skip", "new", "ready", "contract", "prepaid", "delivered"]);
+
+  /* ---------- даты и числа ---------- */
+  const pad = n => String(n).padStart(2, "0");
+  function addDays(iso, n) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const t = new Date(Date.UTC(y, m - 1, d + n));
+    return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+  }
+  const ddmm = s => (s ? `${s.slice(8, 10)}.${s.slice(5, 7)}` : "");
+  const num = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+  const live = l => l && !l.deleted;
+  let tsSeq = 0;
+  const stamp = () => Date.now() * 1000 + (tsSeq++ % 1000);
+  CRM.addDays = addDays; CRM.ddmm = ddmm; CRM.num = num;
+  CRM.todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+
+  /* ---------- нормализация записей из базы (их пишут и другие чаты) ---------- */
+  const strOrNull = v => (v == null || v === "" ? null : String(v));
+  CRM.TASK_KINDS = ["call", "promise", "todo", "review", "support"];
+  CRM.normalize = function (l) {
+    const o = { ...l };
+    o.name = String(l.name ?? "");
+    o.touches = Math.max(0, Math.floor(Number(l.touches) || 0));
+    for (const k of ["lastTouch", "nextTouch", "paidAt", "lastReply"]) if (k in l) o[k] = strOrNull(l[k]);
+    for (const k of ["contact", "product", "pain", "notes", "reason", "agreed", "niche", "source", "status", "clientNo", "folderUrl", "salebotId"]) if (l[k] != null && typeof l[k] !== "string") o[k] = String(l[k]);
+    o.history = Array.isArray(l.history) ? l.history.filter(e => e && typeof e === "object").map(e => ({ ...e, d: String(e.d || ""), t: String(e.t ?? ""), k: String(e.k || "note") })) : [];
+    o.deals = Array.isArray(l.deals) ? l.deals.filter(d => d && typeof d === "object").map(d => ({ ...d, id: String(d.id || ""), title: String(d.title ?? ""), status: String(d.status || "offer"),
+      prepayAt: strOrNull(d.prepayAt), restAt: strOrNull(d.restAt), deliveredAt: strOrNull(d.deliveredAt) })) : [];
+    o.aliases = Array.isArray(l.aliases) ? l.aliases.map(String) : typeof l.aliases === "string" ? l.aliases.split(",").map(x => x.trim()).filter(Boolean) : [];
+    if (l.ref != null && typeof l.ref !== "object") o.ref = {};
+    return o;
+  };
+  CRM.normalizeTask = t => ({ ...t, title: String(t.title ?? ""), kind: CRM.TASK_KINDS.includes(t.kind) ? t.kind : "todo", due: strOrNull(t.due), time: t.time ? String(t.time).slice(0, 5) : "", leadId: t.leadId ? String(t.leadId) : "" });
+
+  /* ---------- история и заметки ---------- */
+  function seedHistory(l) {
+    const old = Array.isArray(l && l.history) ? l.history : [];
+    // касания до ведения истории известны только по дате последнего
+    if (l && l.lastTouch && (l.touches || 0) > 0 && !old.some(e => e && e.k === "touch"))
+      return [{ d: l.lastTouch, k: "touch", dir: "out", t: `Касание ${Number(l.touches) || 1} (до ведения истории)`, ts: 0 }, ...old];
+    return old;
+  }
+  CRM.mergeHistory = function (fresh, entries) {
+    const base = seedHistory(fresh);
+    const seen = new Set(base.map(e => e && e.ts));
+    const add = (entries || []).filter(e => !seen.has(e.ts));
+    return [...base, ...add].slice(-200);
+  };
+  CRM.prependNote = (notes, date, text) => `${ddmm(date)}: ${text}` + (notes ? "\n" + notes : "");
+  const H = (date, k, t, extra) => ({ d: date, k, t, ts: stamp(), ...(extra || {}) });
+
+  /* ---------- правила касаний ---------- */
+  CRM.ruleFor = function (lead) {
+    const s = String(lead.source || "");
+    return s === "tgbot" || /dispatcher|заказ/i.test(s) ? "tgbot" : "default";
+  };
+  const rulesOf = r => ({ ...CRM.DEFAULT_RULES, ...(r || {}), tgbot: { ...CRM.DEFAULT_RULES.tgbot, ...((r || {}).tgbot || {}) }, default: { ...CRM.DEFAULT_RULES.default, ...((r || {}).default || {}) } });
+  const cycleN = l => (l.touches || 0) - (l.cycleStart || 0);
+  CRM.shouldClose = function (l, rules) {
+    const R = rulesOf(rules);
+    if (l.status === "sent" || l.status === "wait") return CRM.ruleFor(l) === "tgbot" ? cycleN(l) >= 1 : cycleN(l) >= 2;
+    if (l.status === "demo") return (l.demoTouches || 0) >= R.demoMax;
+    return false;
+  };
+
+  // исходящее касание; entry — уже готовая запись (для отправки черновика)
+  function touchCore(l, date, R, entry, replaceTs) {
+    const n = (l.touches || 0) + 1;
+    const d = { touches: n, lastTouch: date };
+    const extra = [];
+    if (l.status === "talk") d.nextTouch = addDays(date, R.talk);
+    else if (l.status === "demo") {
+      d.demoTouches = (l.demoTouches || 0) + 1; d.nextTouch = addDays(date, R.demoGap);
+      entry.t += ` (дожим после демо ${d.demoTouches}/${R.demoMax})`;
+    } else if (["contract", "prepaid", "delivered", "paid"].includes(l.status)) {
+      // клиент в работе: касание просто отмечаем
+    } else {
+      if (l.status === "later") { d.cycleStart = l.touches || 0; entry.t += " (новый круг после «Отложен»)"; }
+      const c = n - (d.cycleStart ?? l.cycleStart ?? 0);
+      d.nextTouch = CRM.ruleFor(l) === "tgbot" ? addDays(date, R.tgbot.check) : addDays(date, c <= 1 ? R.default.remind : R.default.close);
+      if (["new", "ready", "later"].includes(l.status)) d.status = "sent";
+      else if (l.status === "sent") d.status = "wait";
+    }
+    if (d.status) extra.push(H(date, "status", `${CRM.ST[l.status] || l.status} → ${CRM.ST[d.status]}`));
+    let hist = seedHistory(l);
+    if (replaceTs != null) hist = [...hist.filter(e => e.ts !== replaceTs), ...extra, entry];
+    else hist = [...hist, ...extra, entry];
+    d.history = hist.slice(-200);
+    return d;
+  }
+  CRM.touchPatch = function (l, o) {
+    const R = rulesOf(o.rules), n = (l.touches || 0) + 1;
+    const e = H(o.date, "touch", o.text || `Касание ${n}`, { dir: "out", ...(o.variant ? { variant: o.variant } : {}), ...(o.ch ? { ch: o.ch } : {}) });
+    return touchCore(l, o.date, R, e, null);
+  };
+  CRM.draftPatch = function (l, o) {
+    const e = { d: o.date, k: "draft", t: o.text, ts: o.ts ?? stamp(), dir: "out", draft: true, ...(o.variant ? { variant: o.variant } : {}) };
+    return { history: [...seedHistory(l), e].slice(-200) };
+  };
+  const draftIndex = (l, key) => {
+    const h = l.history || [];
+    if (typeof key === "object" && key && Number.isInteger(key.index)) return h[key.index] && h[key.index].draft ? key.index : -1;
+    return h.findIndex(e => e && e.draft && e.ts === key);
+  };
+  // key — ts черновика или {index}; null, если черновик не найден
+  CRM.sendDraft = function (l, key, o) {
+    const R = rulesOf(o.rules), i = draftIndex(l, key);
+    if (i < 0) return null;
+    const { draft, ...rest } = l.history[i];
+    const without = { ...l, history: l.history.filter((_, j) => j !== i) };
+    return touchCore(without, o.date, R, { ...rest, k: "touch", d: o.date, ts: rest.ts || stamp() }, null);
+  };
+  CRM.dropDraft = function (l, key) {
+    const i = draftIndex(l, key);
+    return i < 0 ? null : { history: l.history.filter((_, j) => j !== i) };
+  };
+  CRM.replyPatch = function (l, o) {
+    const R = rulesOf(o.rules);
+    const d = { replied: true, lastReply: o.date };
+    const e = [H(o.date, "reply", o.text || "Ответил(а)", { dir: "in" })];
+    if (["new", "ready", "sent", "wait", "later", "lost", "demo"].includes(l.status)) {
+      if (l.status === "demo") d.demoTouches = 0;
+      d.status = "talk";
+      e.unshift(H(o.date, "status", `${CRM.ST[l.status] || l.status} → ${CRM.ST.talk}`));
+    }
+    if ((d.status || l.status) === "talk") d.nextTouch = addDays(o.date, R.talk);
+    d.history = [...seedHistory(l), ...e].slice(-200);
+    return d;
+  };
+  CRM.statusPatch = function (l, s, o) {
+    const R = rulesOf(o.rules), date = o.date, d = { status: s };
+    const e = [];
+    if (["sent", "wait", "talk", "demo"].includes(s) && !(l.touches > 0)) {
+      d.lastTouch = date; d.touches = 1; e.push(H(date, "touch", "Касание 1", { dir: "out" }));
+    }
+    if (NO_NEXT.has(s)) d.nextTouch = null;
+    else if (s === "talk") d.nextTouch = l.status === "talk" && l.nextTouch ? l.nextTouch : addDays(date, R.talk);
+    else if (s === "demo") { d.nextTouch = addDays(date, 2); if (l.status !== "demo") d.demoTouches = 0; }
+    else if (s === "later") d.nextTouch = l.nextTouch && l.nextTouch > date ? l.nextTouch : addDays(date, R.later);
+    else if ((s === "sent" || s === "wait") && !l.nextTouch)
+      d.nextTouch = CRM.ruleFor(l) === "tgbot" ? addDays(date, R.tgbot.check) : addDays(date, R.default.remind);
+    if (REPLY_ST.has(s) && l.replied !== true) d.replied = true;
+    if (s === "paid" && !l.paidAt) d.paidAt = date;
+    if (s !== l.status) e.push(H(date, "status", `${CRM.ST[l.status] || l.status || "—"} → ${CRM.ST[s] || s}`));
+    if (e.length) d.history = [...seedHistory(l), ...e].slice(-200);
+    return d;
+  };
+
+  /* ---------- деньги ---------- */
+  CRM.payments = function (l) {
+    const out = [], deals = Array.isArray(l.deals) ? l.deals : [];
+    for (const d of deals) {
+      if (d.status === "cancelled" && !d.prepayAt && !d.restAt) continue;
+      if (num(d.prepay) && d.prepayAt) out.push({ d: d.prepayAt, sum: num(d.prepay), kind: "prepay", leadId: l.id, dealId: d.id });
+      if (d.restAt) {
+        const r = d.rest != null ? num(d.rest) : num(d.sum) - num(d.prepay);
+        if (r > 0) out.push({ d: d.restAt, sum: r, kind: "full", leadId: l.id, dealId: d.id });
+      }
+    }
+    if (num(l.amount) && (l.paidAt || l.status === "paid") && (l.paidAt || l.lastTouch) && !deals.some(d => d.fromAmount))
+      out.push({ d: l.paidAt || l.lastTouch, sum: num(l.amount), kind: "full", leadId: l.id, dealId: null });
+    return out;
+  };
+  CRM.allPayments = leads => leads.filter(live).flatMap(CRM.payments);
+  CRM.moneyMonth = function (leads, ym) {
+    const r = { total: 0, prepay: 0, full: 0, count: 0 };
+    for (const p of CRM.allPayments(leads)) if (p.d.startsWith(ym)) { r.total += p.sum; r[p.kind] += p.sum; r.count++; }
+    return r;
+  };
+  CRM.moneyByDay = function (leads, ym) {
+    const m = {};
+    for (const p of CRM.allPayments(leads)) if (p.d.startsWith(ym)) m[p.d] = (m[p.d] || 0) + p.sum;
+    return m;
+  };
+  CRM.waiting = function (leads) {
+    const r = { sum: 0, deals: [] };
+    for (const l of leads.filter(live)) for (const d of l.deals || []) {
+      if (!["prepaid", "delivered"].includes(d.status) || d.restAt) continue;
+      const rest = num(d.sum) - num(d.prepay);
+      if (rest > 0) { r.sum += rest; r.deals.push({ leadId: l.id, dealId: d.id, title: d.title, who: l.name, sum: rest, status: d.status }); }
+    }
+    return r;
+  };
+  CRM.planned = function (leads) {
+    const r = { contract: 0, offer: 0 };
+    for (const l of leads.filter(live)) for (const d of l.deals || [])
+      if (d.status === "contract") r.contract += num(d.sum) - num(d.prepay);
+      else if (d.status === "offer") r.offer += num(d.sum);
+    return r;
+  };
+  CRM.newDeal = (o) => ({ id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: o.title || "Проект", sum: num(o.sum), status: o.status || "offer", created: o.date, ...(o.calc ? { calc: o.calc } : {}), ...(o.deadline ? { deadline: o.deadline } : {}) });
+  const leadStatusFromDeals = (deals, cur) => {
+    const act = deals.filter(d => d.status !== "cancelled");
+    if (!act.length) return ["contract", "prepaid", "delivered"].includes(cur) ? "talk" : cur;
+    const rank = { offer: 0, contract: 1, prepaid: 2, delivered: 3, paid: 4 };
+    // по самому «раннему» незакрытому проекту: пока есть незакрытый, клиент в работе
+    const open = act.filter(d => d.status !== "paid");
+    if (!open.length) return "paid";
+    const min = open.reduce((a, d) => (rank[d.status] < rank[a.status] ? d : a), open[0]);
+    if (min.status === "offer") return cur;
+    return min.status;
+  };
+  CRM.dealAction = function (l, dealId, action, date, amount) {
+    const deals = (l.deals || []).map(d => ({ ...d }));
+    const d = deals.find(x => x.id === dealId);
+    if (!d) throw new Error("Нет проекта " + dealId);
+    const tasks = [], e = [];
+    const rub = n => Math.round(n).toLocaleString("ru-RU") + " ₽";
+    if (action === "contract") { d.status = "contract"; e.push(H(date, "money", `«${d.title}»: договор на ${rub(num(d.sum))}`)); }
+    else if (action === "prepay") {
+      d.prepay = amount != null ? num(amount) : Math.round(num(d.sum) / 2); d.prepayAt = date; d.status = "prepaid";
+      e.push(H(date, "money", `«${d.title}»: предоплата ${rub(d.prepay)}`));
+    } else if (action === "deliver") {
+      d.deliveredAt = date; if (d.status !== "paid") d.status = d.restAt ? "paid" : "delivered";
+      e.push(H(date, "money", `«${d.title}»: сдано`));
+      tasks.push({ leadId: l.id, kind: "review", title: "Попросить отзыв", due: addDays(date, 14), done: false });
+      tasks.push({ leadId: l.id, kind: "support", title: "Предложить сопровождение", due: addDays(date, 30), done: false });
+    } else if (action === "rest") {
+      d.rest = amount != null ? num(amount) : num(d.sum) - num(d.prepay); d.restAt = date; d.status = "paid";
+      e.push(H(date, "money", `«${d.title}»: ${num(d.prepay) ? "остаток" : "оплата"} ${rub(d.rest)}`));
+    } else if (action === "cancel") { d.status = "cancelled"; e.push(H(date, "money", `«${d.title}»: отменён`)); }
+    else throw new Error("Неизвестное действие " + action);
+    const patch = { deals };
+    const s = leadStatusFromDeals(deals, l.status);
+    if (s !== l.status) {
+      patch.status = s; e.unshift(H(date, "status", `${CRM.ST[l.status] || l.status} → ${CRM.ST[s]}`));
+      if (NO_NEXT.has(s)) patch.nextTouch = null;
+      if (s === "talk") patch.nextTouch = addDays(date, rulesOf().talk);
+      if (s === "paid" && !l.paidAt) patch.paidAt = date;
+      if (REPLY_ST.has(s)) patch.replied = true;
+    }
+    patch.history = [...seedHistory(l), ...e].slice(-200);
+    return { patch, tasks };
+  };
+
+  /* ---------- «Сегодня» ---------- */
+  const KIND_ORDER = ["call", "draft", "promise", "remind", "check", "close", "review", "support", "todo", "later", "first"];
+  CRM.KIND_LABEL = { call: "Созвон", draft: "Черновик", promise: "Обещал", remind: "Напомнить", check: "Проверить ответ", close: "Закрыть", review: "Отзыв", support: "Сопровождение", todo: "Задача", later: "Вернуться", first: "Первое" };
+  CRM.today = function (leads, tasks, o) {
+    const date = o.date, R = rulesOf(o.rules), out = [];
+    const byId = Object.fromEntries(leads.map(l => [l.id, l]));
+    for (const t of tasks || []) {
+      if (t.done || !t.due || t.due > date) continue;
+      if (t.leadId && byId[t.leadId] && byId[t.leadId].deleted) continue;
+      out.push({ kind: t.kind || "todo", taskId: t.id, leadId: t.leadId || null, due: t.due, time: t.time || "", overdue: t.due < date, label: t.title });
+    }
+    for (const l of leads.filter(live)) {
+      (l.history || []).forEach((e, i) => { if (e && e.draft) out.push({ kind: "draft", leadId: l.id, idx: i, due: e.d, overdue: false, label: e.t }); });
+      if (l.status === "ready") { out.push({ kind: "first", leadId: l.id, due: date, overdue: false, label: "Первое сообщение" }); continue; }
+      if (!AUTO_DUE.has(l.status) || !l.nextTouch || l.nextTouch > date) continue;
+      let kind = "remind", label = "Напоминание";
+      if (l.status === "later") { kind = "later"; label = "Вернуться к клиенту"; }
+      else if (CRM.ruleFor(l) === "tgbot" && (l.status === "sent" || l.status === "wait")) { kind = "check"; label = "Проверить, ответил ли; нет — закрыть"; }
+      else if (CRM.shouldClose(l, R)) { kind = "close"; label = l.status === "demo" ? "После демо молчит — закрыть" : "Ответа нет — закрыть"; }
+      else if (l.status === "talk") label = "Диалог затих — напомнить";
+      else if (l.status === "demo") label = "Спросить про демо";
+      else label = "Напоминание Н1";
+      out.push({ kind, leadId: l.id, due: l.nextTouch, overdue: l.nextTouch < date, label });
+    }
+    const ki = k => { const i = KIND_ORDER.indexOf(k); return i < 0 ? 99 : i; };
+    out.sort((a, b) => (b.overdue - a.overdue) || (a.overdue && b.overdue && a.due !== b.due ? (a.due < b.due ? -1 : 1) : 0)
+      || ki(a.kind) - ki(b.kind) || String(a.time || "99").localeCompare(String(b.time || "99")) || String(a.due).localeCompare(String(b.due)));
+    return out;
+  };
+  CRM.planner = function (tasks, date, leads) {
+    const gone = new Set((leads || []).filter(l => l.deleted).map(l => l.id));
+    tasks = (tasks || []).filter(t => !(t.leadId && gone.has(t.leadId)));
+    const r = { overdue: [], today: [], tomorrow: [], week: [], later: [] };
+    const tm = addDays(date, 1), wk = addDays(date, 7);
+    for (const t of tasks || []) {
+      if (t.done) continue;
+      const k = !t.due ? "later" : t.due < date ? "overdue" : t.due === date ? "today" : t.due === tm ? "tomorrow" : t.due <= wk ? "week" : "later";
+      r[k].push(t);
+    }
+    for (const k in r) r[k].sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9")) || String(a.time || "99").localeCompare(String(b.time || "99")));
+    return r;
+  };
+
+  /* ---------- поиск и дубли ---------- */
+  const norm = s => String(s || "").toLowerCase().replace(/ё/g, "е");
+  CRM.keysFrom = function (s) {
+    return String(s || "").toLowerCase().split(/\s*[·,;]\s*|\s+/).map(p => {
+      p = p.replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[?#]/)[0].replace(/\/+$/, "");
+      const m = p.match(/^(?:t\.me|telegram\.me|instagram\.com|vk\.com|vk\.ru)\/([^/]+)$/);
+      if (m) return "h:" + m[1].replace(/^@/, "");
+      if (/^@[\w.]+$/.test(p)) return "h:" + p.slice(1);
+      return /\./.test(p) ? p : "";
+    }).filter(Boolean);
+  };
+  CRM.keysOf = l => [...CRM.keysFrom(l.product), ...CRM.keysFrom(l.contact)];
+  CRM.search = function (leads, q) {
+    const n = norm(q).trim();
+    if (!n) return leads.slice();
+    return leads.filter(l => [l.name, ...(l.aliases || []), l.contact, l.product, l.id, l.clientNo].some(v => norm(v).includes(n)));
+  };
+  CRM.findDupes = function (leads, o, exceptId) {
+    const ks = [...CRM.keysFrom(o.product), ...CRM.keysFrom(o.contact)];
+    if (!ks.length) return [];
+    return leads.filter(l => l.id !== exceptId && CRM.keysOf(l).some(k => ks.includes(k)));
+  };
+
+  /* ---------- воронка и итоги ---------- */
+  CRM.FUNNEL = ["Написал", "Разговор", "Договор", "Предоплата", "Сдан", "Оплачен"];
+  const RANK = { sent: 1, wait: 1, talk: 2, demo: 2, contract: 3, prepaid: 4, delivered: 5, paid: 6 };
+  CRM.replied = function (l) {
+    if (typeof l.replied === "boolean") return l.replied;
+    if (REPLY_ST.has(l.status)) return true;
+    if ((l.history || []).some(e => e && e.k === "reply")) return true;
+    // старые записи: судим по причине закрытия или откладывания
+    if (["lost", "later", "skip"].includes(l.status) && (l.touches || 0) > 0) {
+      const r = String(l.reason || "").trim();
+      return !!r && !SILENT.test(r);
+    }
+    return false;
+  };
+  CRM.wrote = l => (l.touches || 0) > 0 || (RANK[l.status] || 0) >= 1;
+  CRM.rank = function (l) {
+    const r = RANK[l.status];
+    if (r) return r;
+    return CRM.replied(l) ? 2 : CRM.wrote(l) ? 1 : 0;
+  };
+  const leadSum = l => {
+    const ds = (l.deals || []).filter(d => d.status !== "cancelled");
+    const legacy = num(l.amount) && !ds.some(d => d.fromAmount) ? num(l.amount) : 0;
+    return ds.reduce((a, d) => a + num(d.sum), 0) + legacy;
+  };
+  CRM.funnel = function (leads) {
+    const st = CRM.FUNNEL.map((stage) => ({ stage, n: 0, sum: 0 }));
+    for (const l of leads.filter(live)) {
+      const r = CRM.rank(l), s = leadSum(l);
+      for (let i = 0; i < r && i < 6; i++) { st[i].n++; if (i >= 2) st[i].sum += s; }
+    }
+    return st;
+  };
+  CRM.touchDates = function (l) {
+    const h = (l.history || []).filter(e => e && e.k === "touch" && e.d).map(e => e.d);
+    if (l.lastTouch && !h.includes(l.lastTouch) && (l.touches || 0) > h.length) h.push(l.lastTouch);
+    return h;
+  };
+  CRM.monthSummary = function (leads, ym) {
+    const L = leads.filter(live);
+    const money = CRM.moneyMonth(L, ym);
+    const wroteL = L.filter(l => CRM.touchDates(l).some(d => d.startsWith(ym)));
+    const replied = wroteL.filter(CRM.replied).length;
+    const fulls = CRM.allPayments(L).filter(p => p.d.startsWith(ym));
+    const paidCount = new Set(fulls.map(p => p.leadId)).size;
+    const touches = L.reduce((a, l) => a + CRM.touchDates(l).filter(d => d.startsWith(ym)).length, 0);
+    return { money, wrote: wroteL.length, touches, replied, paidCount, avg: paidCount ? Math.round(money.total / paidCount) : 0 };
+  };
+
+  /* ---------- фонд: подушка + цель (iPhone, PS5) ---------- */
+  CRM.FUND_PRESETS = {
+    A: [{ title: "iPhone 17 Pro", price: 96000 }, { title: "iPhone 17 Pro", price: 96000 }, { title: "PS5 Slim", price: 53000 }],
+    B: [{ title: "iPhone 17", price: 71000 }, { title: "iPhone 17", price: 71000 }, { title: "PS5 Slim", price: 53000 }],
+  };
+  CRM.FUND_DEFAULT = { life: 130000, cushM: 2, check: 15000, tax: 4, months: 6, start: "2026-12", supp: 0, variant: "B", items: CRM.FUND_PRESETS.B, saves: [] };
+  CRM.fundOf = function (config) {
+    const f = { ...CRM.FUND_DEFAULT, ...((config && config.fund) || {}) };
+    const n = (v, d) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d);
+    f.life = n(f.life, 130000); f.cushM = n(f.cushM, 2); f.check = Math.max(1000, n(f.check, 15000)); f.tax = Math.min(50, n(f.tax, 4));
+    f.months = Math.max(1, Math.min(24, Math.floor(n(f.months, 6)) || 6)); f.supp = n(f.supp, 0);
+    f.start = /^\d{4}-\d{2}$/.test(String(f.start)) ? String(f.start) : CRM.FUND_DEFAULT.start;
+    f.items = (Array.isArray(f.items) && f.items.length ? f.items : CRM.FUND_PRESETS.B).map(i => ({ title: String((i && i.title) || "Покупка"), price: num(i && i.price) }));
+    f.saves = Array.isArray(f.saves) ? f.saves.filter(s => s && typeof s === "object").map(s => ({ ...s, d: String(s.d || ""), cush: Number(s.cush) || 0, goal: Number(s.goal) || 0, t: String(s.t ?? "") })) : [];
+    return f;
+  };
+  CRM.fundPlan = function (f) {
+    const net = f.check * (1 - f.tax / 100), cushion = f.life * f.cushM;
+    const goal = f.items.reduce((a, i) => a + i.price, 0);
+    const need = f.life * f.months + cushion + goal - f.supp * f.months;
+    const cpm = Math.max(0, Math.ceil(need / f.months / net));
+    const income = cpm * net + f.supp, surplus = income - f.life;
+    const [y, m] = f.start.split("-").map(Number);
+    const rows = []; let cum = 0, bought = 0;
+    for (let i = 0; i < f.months; i++) {
+      cum += surplus;
+      const c = Math.max(0, Math.min(cum, cushion)), g = Math.max(0, cum - cushion), buys = [];
+      let acc = 0;
+      f.items.forEach((it, k) => { acc += it.price; if (k >= bought && g >= acc) { buys.push(it.title); bought = k + 1; } });
+      const mi = (m - 1 + i) % 12, yy = y + Math.floor((m - 1 + i) / 12);
+      rows.push({ ym: `${yy}-${pad(mi + 1)}`, cush: c, goal: g, buys });
+    }
+    return { net, cushion, goal, cpm, income, surplus, rows, share: income > 0 ? Math.max(0, surplus) / income : 0,
+      split: { life: f.life / net, cush: cushion / f.months / net, goal: goal / f.months / net, supp: f.supp / net },
+      // норма в день: из 50 сообщений платят 1–2, рабочих дней 22
+      perDay: { msgLo: Math.ceil(cpm * 25 / 22), msgHi: Math.ceil(cpm * 50 / 22) } };
+  };
+  CRM.fundSaved = function (f, ym) {
+    const r = { cush: 0, goal: 0 };
+    for (const s of f.saves) if (!ym || s.d.startsWith(ym)) { r.cush += s.cush; r.goal += s.goal; }
+    return r;
+  };
+  // что можно купить на накопленное: позиции по порядку
+  CRM.fundBought = (f, goalSaved) => { let acc = 0; return f.items.map(i => { acc += i.price; return { ...i, at: acc, done: goalSaved >= acc }; }); };
+  // активность по дням из журналов клиентов: мои сообщения и ответы
+  CRM.activity = function (leads, ym) {
+    const days = {}, tot = { msg: 0, rep: 0 };
+    const add = (d, k) => { if (!d || !d.startsWith(ym)) return; (days[d] = days[d] || { msg: 0, rep: 0 })[k]++; tot[k]++; };
+    for (const l of leads.filter(live)) {
+      for (const d of CRM.touchDates(l)) add(d, "msg");
+      const reps = (l.history || []).filter(e => e && e.k === "reply" && e.d).map(e => e.d);
+      if (!reps.length && l.lastReply) reps.push(l.lastReply);
+      for (const d of reps) add(d, "rep");
+    }
+    return { days, ...tot };
+  };
+  // новые клиенты месяца: первая оплата клиента (предоплата или полная) пришлась на этот месяц
+  CRM.newClients = function (leads, ym) {
+    const out = [];
+    for (const l of leads.filter(live)) {
+      const ds = CRM.payments(l).map(p => p.d).filter(Boolean).sort();
+      if (ds.length && ds[0].startsWith(ym)) out.push(l.id);
+    }
+    return out;
+  };
+
+  /* ---------- аналитика: откуда отвечают, какие тексты работают ---------- */
+  CRM.CHANNELS = [
+    ["vk", "ВКонтакте"], ["orders", "Заказы из TG-чатов"], ["inbound", "Входящие заявки"], ["tgstat", "Каталог tgstat"],
+    ["instagram", "Instagram"], ["threads", "Threads"], ["other", "Другое"],
+  ];
+  CRM.channelOf = function (l) {
+    const s = String(l.source || "").toLowerCase();
+    if (!s) return "other";
+    if (s === "vk" || /вконтакт|vk\.com/.test(s)) return "vk";
+    if (s.startsWith("tgstat")) return "tgstat";
+    if (s === "tgbot" || /dispatcher|заказ|ваканс|чат/.test(s)) return "orders";
+    if (s === "inbound" || s === "site" || /заявк|демо-бот|сайт/.test(s)) return "inbound";
+    if (/instagram|^ig$/.test(s)) return "instagram";
+    if (/threads/.test(s)) return "threads";
+    return "other";
+  };
+  const days = (a, b) => Math.round((Date.UTC(...b.split("-").map((x, i) => i === 1 ? x - 1 : +x)) - Date.UTC(...a.split("-").map((x, i) => i === 1 ? x - 1 : +x))) / 864e5);
+  const firstOf = arr => (arr.length ? arr.slice().sort()[0] : null);
+  const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  // первый контакт с клиентом: первое моё сообщение, иначе дата создания
+  CRM.firstTouch = function (l) {
+    const t = firstOf(CRM.touchDates(l));
+    if (t) return t;
+    if (!CRM.wrote(l)) return null;
+    if (l.created) { const d = new Date(Number(l.created)); if (!isNaN(d)) return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    return l.lastTouch || null;
+  };
+  CRM.firstReply = function (l) {
+    const r = firstOf((l.history || []).filter(e => e && e.k === "reply" && e.d && !e.draft).map(e => e.d));
+    return r || (CRM.replied(l) ? l.lastReply || null : null);
+  };
+  // вариант первого отправленного сообщения
+  CRM.firstVariant = function (l) {
+    const t = (l.history || []).filter(e => e && e.k === "touch" && !e.draft && e.d).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : (a.ts || 0) - (b.ts || 0)))[0];
+    return t && t.variant ? String(t.variant) : null;
+  };
+  const paidRank = l => CRM.rank(l) >= 4 || CRM.payments(l).length > 0;
+  // интерес: клиент дошёл до диалога (сейчас или раньше по журналу), а не просто ответил отказом
+  CRM.interested = l => REPLY_ST.has(l.status) || (l.history || []).some(e => e && e.k === "status" && /→ (В диалоге|Скинул демо|Договор|Предоплата|Сдан|Оплачен)/.test(e.t || ""));
+  const stat = () => ({ wrote: 0, replied: 0, interest: 0, deal: 0, paid: 0, money: 0 });
+  const addStat = (s, l) => {
+    s.wrote++; if (CRM.replied(l)) s.replied++; if (CRM.interested(l)) s.interest++; if (CRM.rank(l) >= 3) s.deal++;
+    if (paidRank(l)) { s.paid++; s.money += CRM.payments(l).reduce((a, p) => a + p.sum, 0); }
+  };
+  const rate = s => (s.wrote ? s.interest / s.wrote : 0);
+  /* o.from / o.to — даты первого контакта (включительно), пусто = всё время */
+  CRM.analytics = function (leads, o) {
+    o = o || {};
+    const L = leads.filter(live).filter(CRM.wrote).filter(l => {
+      const f = CRM.firstTouch(l);
+      return (!o.from || (f && f >= o.from)) && (!o.to || (f && f <= o.to));
+    });
+    const total = stat(), byCh = {}, byNiche = {}, byVar = {}, replyAfter = { first: 0, later: 0 };
+    const toReply = [], toPay = [];
+    for (const l of L) {
+      addStat(total, l);
+      const ch = CRM.channelOf(l); addStat(byCh[ch] = byCh[ch] || stat(), l);
+      const ni = String(l.niche || "").trim() || "Без ниши"; addStat(byNiche[ni] = byNiche[ni] || stat(), l);
+      const v = CRM.firstVariant(l); if (v) addStat(byVar[v] = byVar[v] || stat(), l);
+      const f = CRM.firstTouch(l), r = CRM.firstReply(l);
+      if (f && r && r >= f) {
+        toReply.push(days(f, r));
+        const before = CRM.touchDates(l).filter(d => d <= r).length;
+        if (before <= 1) replyAfter.first++; else replyAfter.later++;
+      }
+      const p = firstOf(CRM.payments(l).map(x => x.d));
+      if (f && p && p >= f) toPay.push(days(f, p));
+    }
+    const rows = (m, min) => Object.entries(m).map(([k, s]) => ({ key: k, ...s, rate: rate(s), rrate: s.wrote ? s.replied / s.wrote : 0, enough: s.wrote >= (min || 1) }))
+      .sort((a, b) => (b.enough - a.enough) || (b.rate - a.rate) || (b.wrote - a.wrote));
+    const channels = rows(byCh, 10).map(r => ({ ...r, title: (CRM.CHANNELS.find(c => c[0] === r.key) || [, r.key])[1] }));
+    // вывод одной строкой: лучший и худший канал среди тех, где данных достаточно
+    const ok = channels.filter(c => c.enough);
+    let insight = null;
+    if (ok.length >= 2) {
+      const best = ok[0], worst = ok[ok.length - 1];
+      if (best.rate > 0 && best.rate > worst.rate * 1.5)
+        insight = { best: best.title, worst: worst.title, x: worst.rate > 0 ? best.rate / worst.rate : null, bestRate: best.rate, worstRate: worst.rate };
+    }
+    return {
+      total: { ...total, rate: rate(total), rrate: total.wrote ? total.replied / total.wrote : 0 }, channels, niches: rows(byNiche, 8), variants: rows(byVar, 5), insight,
+      speed: { reply: median(toReply), pay: median(toPay), replies: toReply.length, pays: toPay.length },
+      replyAfter,
+    };
+  };
+  // сообщения и ответы по дням за отрезок [from..to]
+  CRM.activityRange = function (leads, from, to) {
+    const out = [];
+    for (let d = from; d <= to; d = addDays(d, 1)) out.push({ d, msg: 0, rep: 0 });
+    const idx = Object.fromEntries(out.map((x, i) => [x.d, i]));
+    for (const l of leads.filter(live)) {
+      for (const d of CRM.touchDates(l)) if (d in idx) out[idx[d]].msg++;
+      const reps = (l.history || []).filter(e => e && e.k === "reply" && e.d).map(e => e.d);
+      if (!reps.length && l.lastReply) reps.push(l.lastReply);
+      for (const d of reps) if (d in idx) out[idx[d]].rep++;
+    }
+    return out;
+  };
+  // деньги по месяцам: последние n месяцев до ym включительно
+  CRM.moneyMonths = function (leads, ym, n) {
+    const [y, m] = ym.split("-").map(Number), out = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const t = new Date(Date.UTC(y, m - 1 - i, 1)), k = `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}`;
+      out.push({ ym: k, ...CRM.moneyMonth(leads, k), clients: CRM.newClients(leads, k).length });
+    }
+    return out;
+  };
+  CRM.prevMonth = ym => { const [y, m] = ym.split("-").map(Number); const t = new Date(Date.UTC(y, m - 2, 1)); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}`; };
+
+  root.CRM = CRM;
+  if (typeof module !== "undefined" && module.exports) module.exports = CRM;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>
+/* Калькулятор цен Кирилла: тот же код, что kalkulyator.html (вклеивается сборкой на место KALK). */
+(function (root) {
+  "use strict";
+  function engine() {
+    const els = { urgent: { checked: false }, caseDeal: { checked: true }, support: { value: "none" }, auditDeduct: { checked: false }, copyText: {}, copied: {} };
+    const document = { getElementById: id => els[id] || (els[id] = {}), querySelectorAll: () => [] };
+    const navigator = { clipboard: { writeText: () => ({ then: () => ({ catch: () => {} }) }) } };
+    
+const PLATFORMS = [
+  { id: "salebot", name: "Salebot", note: "Salebot: на старте бесплатно, до 50 сообщений бота в сутки. Рассылки работают на платном тарифе от 2 999 ₽ в месяц.", instagram: true },
+  { id: "bothelp", name: "BotHelp", note: "BotHelp: 14 дней бесплатно, дальше от 1 599 ₽ в месяц за 1 000 подписчиков.", instagram: true },
+  { id: "mavibot", name: "MaviBot", note: "MaviBot: тариф по условиям сервиса, подскажу подходящий после разбора задачи.", instagram: false }
+];
+
+// days: [min, max]; discount: применяется ли скидка за кейс
+const PACKAGES = [
+  { id: "gift", discount: true, name: "Подарок", price: 3000, days: [1, 2], desc: "Гайд по кодовому слову или за подписку", includes: "1 канал, приветствие и меню до 3 разделов, приглашение на консультацию." },
+  { id: "lead", discount: true, name: "Запись", price: 6000, days: [2, 4], desc: "Ответы на вопросы и готовая заявка вам", includes: "1 канал, услуги и цены, до 5 частых вопросов, анкета до 6 вопросов с согласием на обработку данных, заявка вам в Telegram." },
+  { id: "catalog", discount: true, name: "Каталог и бронь", price: 10000, days: [3, 5], desc: "Услуги или туры с ценами, бронь на дату", includes: "1 канал, каталог с ценами, бронь на дату и число человек, частые вопросы, заявка менеджеру." },
+  { id: "sales", name: "Продажи", price: 15000, days: [5, 7], desc: "Продаёт курс или марафон и выдаёт материалы", discount: true, includes: "1 продукт до 2 тарифов, 3–5 сообщений о вас и продукте, согласие с офертой и обработкой данных перед оплатой, оплата и выдача материалов, уведомление вам об оплате, напоминание о старте." },
+  { id: "launch", name: "Запуск", price: 40000, days: [10, 14], desc: "Несколько тарифов и закрытые каналы", discount: true, includes: "До 4 тарифов, согласия перед оплатой, подписка на рассылки, оплата и выдача материалов, доступ в закрытый канал на срок тарифа с автоудалением, бот поддержки, уведомления команде, 2 канала, два круга правок и 14 дней поддержки после запуска." },
+  { id: "aiassist", name: "ИИ-ассистент", price: 15000, days: [5, 7], desc: "Отвечает по вашим материалам и передаёт заявку", discount: true, includes: "Сбор и подготовка базы знаний до 30 страниц, роль и тон ответов, запреты (не обещает лишнего, не называет цены не из базы), квалификация и передача заявки вам, проверка на 30 типовых вопросах, два круга донастройки. Расходы на ИИ-модель оплачиваются отдельно." },
+  { id: "aiagent", name: "ИИ-агент с действиями", price: 30000, days: [10, 14], desc: "Сам записывает, даёт ссылку на оплату, пишет в таблицу", discount: true, includes: "Всё из «ИИ-ассистента», плюс агент сам записывает, выдаёт ссылку на оплату с согласиями и вносит данные в таблицу или CRM. Шаги с деньгами и записью страхует сценарий. Расходы на ИИ-модель оплачиваются отдельно." },
+  { id: "gc_school", name: "Школа на GetCourse", price: 20000, days: [5, 7], desc: "Базовая настройка школы", discount: true, gc: true, includes: "Домен и SSL, почта, тренинг с уроками и стоп-уроками, доступы, продукт и предложения (тарифы), подключение приёма оплаты (оферта, заявка на Get Модуль, способы оплаты), проверка всей связки под тестовым учеником. Страницы продаж, рассылки, процессы и интеграции считаются отдельно, по часам. Тариф GetCourse оплачивает клиент, доступ только по приглашению специалиста." },
+  { id: "none", name: "Без нового бота", price: 0, days: [0, 0], desc: "Только сайт, аудит или ТЗ из блоков ниже", includes: "Бот не собираю, считаются только сайт, аудит или ТЗ." }
+];
+
+// inc: пакеты, где функция уже входит; needPay: доступно только с оплатой; count: можно выбрать количество
+const OPTIONS = [
+  { id: "payment", name: "Оплата и выдача материалов", hint: "Бот принимает оплату и сам отправляет файлы или ссылки", price: 3000, inc: ["sales", "launch", "aiagent"] },
+  { id: "consents", name: "Согласие с офертой и обработкой данных перед оплатой", hint: "Две кнопки, без согласия бот не пустит к оплате", price: 2000, inc: ["sales", "launch", "aiagent"], needPay: true },
+  { id: "tariffs", name: "Дополнительный тариф или продукт", hint: "Сверх включённых в пакет", price: 2000, count: true, needPay: true },
+  { id: "closed", name: "Доступ в закрытый канал на срок с автоудалением", hint: "Первый канал 5 000 ₽, каждый следующий канал или срок 2 000 ₽. В «Запуске» один канал уже входит", count: true, needPay: true },
+  { id: "newsletter", name: "Подписка на рассылки с отдельным согласием", hint: "Галочка у кнопки оплаты, без неё оплата тоже проходит", price: 1500, inc: ["launch"], needPay: true },
+  { id: "warmup", name: "Цепочка прогрева до 5 сообщений по таймеру", hint: "Знакомит с вами и продуктом в первые дни", price: 3000, inc: ["sales", "launch"] },
+  { id: "support", name: "Бот поддержки", hint: "До 10 частых вопросов и передача вопроса вам", price: 5000, inc: ["launch"] },
+  { id: "team", name: "Уведомления команде о заявках и оплатах", hint: "В Telegram или MAX", price: 1000, inc: ["launch"] },
+  { id: "booking", name: "Онлайн-запись на свободное время", hint: "Клиент выбирает слот, может перенести или отменить. В ИИ-агенте входит (1 календарь)", price: 4000, inc: ["aiagent"] },
+  { id: "quiz", name: "Тест", hint: "До 5 вопросов и 3 результатов, под каждый результат услуга и кнопка записи, ответы вам", price: 3000 },
+  { id: "reminder", name: "Напоминание клиенту по дате", hint: "О встрече или старте потока", price: 1000, inc: ["sales", "launch"] },
+  { id: "channel", name: "Ещё один канал: Telegram, ВКонтакте или MAX", hint: "В «Запуске» уже 2 канала", price: 1500, count: true },
+  { id: "instagram", name: "Ответ по кодовому слову в Instagram", hint: "За один сценарий: директ и комментарии", price: 2500, count: true, platform: "instagram" },
+  { id: "ai", name: "ИИ-консультант по вашим материалам", hint: "Ответы своими словами по материалам до 10 страниц. Нужен доступ к ИИ-модели, оплачивается отдельно", price: 5000, inc: ["aiassist", "aiagent"] },
+  { id: "migration", name: "Перенос бота от другого специалиста или с другой платформы", hint: "От 5 000 ₽, точную цену назову после разбора", price: 5000 },
+  { id: "hours", name: "Дополнительные работы по часам", hint: "Чего нет в списке: страницы продаж, рассылки, процессы и интеграции GetCourse, нестандартные доработки. 2 000 ₽ за час, без скидки за кейс", price: 2000, count: true, maxCount: 40, any: true }
+];
+
+// site: блок сайтов, доступен и без бота; base: сам сайт (дни, скидка за кейс на сайт); needBot: только вместе с ботом
+// Цены 11.12.2026: нижняя половина фриланс-рынка, у Кирилла пока нет портфолио по сайтам
+const SITES = [
+  { id: "landing", site: true, base: true, name: "Лендинг на Тильде на шаблоне", hint: "Готовый шаблон, до 7 блоков, адаптив под телефон, форма заявки. Тариф Тильды оплачивает клиент", price: 12000, days: [3, 5] },
+  { id: "t_design", site: true, base: true, name: "Лендинг на Тильде со своим дизайном", hint: "До 10 блоков, дизайн под бренд, адаптив под телефон, форма заявки", price: 25000, days: [7, 10] },
+  { id: "t_multi", site: true, base: true, name: "Сайт на Тильде до 5 страниц", hint: "Главная и до 4 страниц услуг или разделов, меню, формы", price: 30000, days: [10, 14] },
+  { id: "t_shop", site: true, base: true, name: "Небольшой магазин на Тильде", hint: "До 30 товаров, корзина, приём оплаты. Пока без опыта: брать, только если задача простая", price: 35000, days: [10, 14] },
+  { id: "wp_theme", site: true, base: true, name: "Сайт на Вордпресс на готовой теме", hint: "До 5 страниц, установка темы и нужных плагинов, формы. Хостинг и домен оплачивает клиент", price: 30000, days: [10, 14] },
+  { id: "code_landing", site: true, base: true, name: "Лендинг на коде (HTML и CSS)", hint: "Без конструктора и ежемесячного тарифа, быстрая загрузка. Хостинг и домен оплачивает клиент", price: 15000, days: [4, 7] },
+  { id: "figma", site: true, base: true, name: "Вёрстка лендинга по макету из Figma", hint: "Готовый макет клиента в живую страницу на коде или Тильде, адаптив под телефон", price: 20000, days: [5, 8] },
+  { id: "sbpage", site: true, needBot: true, name: "Мини-лендинг внутри бота", hint: "Услуги, цены, отзывы и кнопка записи. В Salebot своей страницей, на других платформах через Tilda или Taplink, сервис оплачивает клиент", price: 4000 },
+  { id: "domain", site: true, name: "Подключение домена и SSL", hint: "Домен покупает клиент, я подключаю и настраиваю защищённое соединение", price: 1500 },
+  { id: "metrika", site: true, name: "Яндекс Метрика с целями на заявки", hint: "Счётчик и цели на отправку форм и клики по кнопкам", price: 2000 },
+  { id: "form_tg", site: true, name: "Заявки с формы в Telegram или в бота", hint: "Каждая заявка с сайта сразу приходит вам в Telegram или запускает бота", price: 2000 },
+  { id: "site_texts", site: true, name: "Тексты для лендинга", hint: "Пишу тексты блоков по вашим материалам и ответам на анкету", price: 5000 },
+  { id: "site_page", site: true, name: "Дополнительная страница", hint: "Сверх включённых в сайт", price: 4000, count: true },
+  { id: "site_move", site: true, name: "Перенос сайта", hint: "На другой хостинг или с Тильды на Вордпресс", price: 5000 },
+  { id: "wp_speed", site: true, name: "Ускорение сайта на Вордпресс", hint: "Сжатие картинок, кэш, лишние плагины", price: 4000 },
+  { id: "site_hours", site: true, name: "Правки и доработки сайта по часам", hint: "Правки на готовом сайте, своём или чужом. 2 000 ₽ за час, без скидки за кейс", price: 2000, count: true, maxCount: 40 }
+];
+
+// pay: "full" оплата 100% вперёд, "half" 50/50; max: верх вилки; цены по правилу часы × 2 000 ₽
+const AUDITS = [
+  { id: "audit_bot", name: "Аудит бота", hint: "Прохожу бота как новый пользователь, нахожу, где уходят люди, даю список правок по приоритету и коротко, как исправить каждую. Salebot, BotHelp, MaviBot или бот на коде. 1–2 дня, оплата 100% вперёд", price: 5000, days: [1, 2], pay: "full", audit: true },
+  { id: "audit_landing", name: "Аудит сайта или лендинга", hint: "Первый экран, оффер, путь до заявки, мобильная версия, список правок по приоритету. 1 день, оплата 100% вперёд", price: 3500, days: [1, 1], pay: "full", audit: true },
+  { id: "tz_texts", name: "ТЗ с текстами", hint: "Аудит, пошаговая логика правок, все новые тексты бота, готовые к вставке (на всех языках бота), список событий для статистики, неделя ответов на вопросы, пока клиент внедряет сам. От 12 000 до 16 000 ₽, 2–3 дня, оплата 50/50", price: 12000, max: 16000, days: [2, 3], pay: "half", audit: true }
+];
+
+const GC_NOTE = "GetCourse: тариф оплачивает клиент. Бот Salebot к школе лучше предлагать отдельно, после настройки.";
+const curPkg = () => PACKAGES.find(p => p.id === state.pkg);
+const platformNote = () => curPkg().gc ? GC_NOTE : PLATFORMS.find(p => p.id === state.platform).note;
+
+const SUPPORT = { none: 0, base: 8000, std: 15000, ext: 27000, site: 5000 };
+const SUPPORT_NAME = { base: "Базовый", std: "Стандарт", ext: "Расширенный", site: "Сайт" };
+
+const state = { platform: "salebot", pkg: "sales", checked: new Set(), counts: {} };
+OPTIONS.concat(SITES).forEach(o => { if (o.count) state.counts[o.id] = 1; });
+
+const rub = n => n.toLocaleString("ru-RU").replace(/ /g, " ") + " ₽";
+const daysWord = n => { const a = n % 10, b = n % 100; if (a === 1 && b !== 11) return "день"; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "дня"; return "дней"; };
+
+function renderStatic() {
+  document.getElementById("platforms").innerHTML = PLATFORMS.map(p =>
+    `<label for="pl-${p.id}"><input type="radio" name="platform" id="pl-${p.id}" value="${p.id}" ${p.id === state.platform ? "checked" : ""}><span>${p.name}</span></label>`).join("");
+  document.getElementById("packages").innerHTML = PACKAGES.map(p =>
+    `<label class="pkg" for="pk-${p.id}"><input type="radio" name="pkg" id="pk-${p.id}" value="${p.id}" ${p.id === state.pkg ? "checked" : ""}>
+      <span class="card"><span class="name">${p.name}</span><span class="price">${p.price ? "от " + rub(p.price) : "0 ₽"}</span><span class="desc">${p.desc}${p.days[1] ? ", " + p.days[0] + "–" + p.days[1] + " " + (p.days[1] >= 10 ? "рабочих дней" : "дней") : ""}</span>${p.discount ? '<span class="tag">скидка за кейс</span>' : ""}</span></label>`).join("");
+  document.getElementById("options").innerHTML = OPTIONS.map(optRow).join("");
+  document.getElementById("sites").innerHTML = SITES.map(optRow).join("");
+  document.getElementById("audits").innerHTML = AUDITS.map(optRow).join("");
+
+  document.querySelectorAll('input[name="platform"]').forEach(el => el.addEventListener("change", e => { state.platform = e.target.value; update(); }));
+  document.querySelectorAll('input[name="pkg"]').forEach(el => el.addEventListener("change", e => { state.pkg = e.target.value; update(); }));
+  document.querySelectorAll(".opt input[type=checkbox]").forEach(el => el.addEventListener("change", e => {
+    const id = e.target.dataset.id; e.target.checked ? state.checked.add(id) : state.checked.delete(id);
+    if (id === "payment" && e.target.checked) state.checked.add("consents");
+    update();
+  }));
+  document.querySelectorAll(".stepper button").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.id; const o = OPTIONS.concat(SITES).find(x => x.id === id); state.counts[id] = Math.max(1, Math.min(o.maxCount || 9, state.counts[id] + Number(b.dataset.d)));
+    if (b.dataset.d === "1") state.checked.add(id); update();
+  }));
+  ["urgent", "caseDeal", "siteCase", "support", "auditDeduct"].forEach(id => document.getElementById(id).addEventListener("change", update));
+  document.getElementById("copy").addEventListener("click", copyCalc);
+}
+
+function optRow(o) {
+  const stepper = o.count ? `<span class="stepper" aria-label="Количество"><button type="button" data-id="${o.id}" data-d="-1" aria-label="Меньше">−</button><output id="cnt-${o.id}">1</output><button type="button" data-id="${o.id}" data-d="1" aria-label="Больше">+</button></span>` : "";
+  return `<div class="opt" id="row-${o.id}"><input type="checkbox" id="op-${o.id}" data-id="${o.id}">
+    <label class="t" for="op-${o.id}">${o.name}<small id="hint-${o.id}">${o.hint}</small></label>
+    <span class="p" style="display:flex;gap:10px;align-items:center;justify-content:flex-end">${stepper}<span id="price-${o.id}"></span></span></div>`;
+}
+
+function optStatus(o) {
+  const platform = PLATFORMS.find(p => p.id === state.platform);
+  if (o.audit) return o.id === "audit_bot" && state.checked.has("tz_texts") ? "inc" : "on";
+  if (o.site) return o.needBot && (state.pkg === "none" || curPkg().gc) ? "off" : "on";
+  if (state.pkg === "none") return "off";
+  if (o.any) return "on";
+  if (curPkg().gc) return o.gcOk ? "on" : "off";
+  if (o.inc && o.inc.includes(state.pkg)) return "inc";
+  if (o.platform === "instagram" && !platform.instagram) return "off";
+  if (o.needPay && !hasPayment()) return "off";
+  return "on";
+}
+function hasPayment() { return ["sales", "launch", "aiagent"].includes(state.pkg) || state.checked.has("payment"); }
+
+function optCost(o) {
+  const n = o.count ? state.counts[o.id] : 1;
+  if (o.id === "closed") return state.pkg === "launch" ? 2000 * n : 5000 + 2000 * (n - 1);
+  return o.price * n;
+}
+
+function calc() {
+  const pkg = PACKAGES.find(p => p.id === state.pkg);
+  const lines = pkg.price ? [{ name: "Пакет «" + pkg.name + "»", sum: pkg.price }] : [];
+  let bot = pkg.price, noDisc = 0, extra = 0;
+  OPTIONS.forEach(o => {
+    if (optStatus(o) === "on" && state.checked.has(o.id)) {
+      const c = optCost(o); extra += o.id === "hours" ? Math.ceil(state.counts[o.id] / 4) : o.count ? state.counts[o.id] : 1;
+      if (o.id === "migration" || o.id === "hours") noDisc += c; else bot += c;
+      lines.push({ name: (o.id === "migration" ? "Перенос бота, от" : o.name) + (o.count && state.counts[o.id] > 1 ? " × " + state.counts[o.id] + (o.id === "hours" ? " ч" : "") : ""), sum: c });
+    }
+  });
+  let sites = 0, siteBase = 0, sd0 = 0, sd1 = 0;
+  SITES.forEach(o => {
+    if (optStatus(o) === "on" && state.checked.has(o.id)) {
+      const c = optCost(o); sites += c;
+      if (o.base) { siteBase += c; sd0 = Math.max(sd0, o.days[0]); sd1 = Math.max(sd1, o.days[1]); }
+      else extra += o.id === "site_hours" ? Math.ceil(state.counts[o.id] / 4) : o.count ? state.counts[o.id] : 1;
+      lines.push({ name: o.name + (o.count && state.counts[o.id] > 1 ? " × " + state.counts[o.id] + (o.id === "site_hours" ? " ч" : "") : ""), sum: c });
+    }
+  });
+
+  // Порядок: сумма работ, затем срочность +30% на всё, затем скидка за кейс 50% на бота (с 18.11.2026 на все пакеты) (без переноса и сайтов)
+  const urgent = document.getElementById("urgent").checked;
+  const k = urgent ? 1.3 : 1;
+  const work = bot + noDisc + sites;
+  const urgentSum = urgent ? Math.round(work * 0.3 / 100) * 100 : 0;
+  if (urgent) lines.push({ name: "Срочность +30%", sum: urgentSum });
+  const dealOn = document.getElementById("caseDeal").checked && pkg.discount;
+  const discount = dealOn ? Math.round(bot * k * 0.5 / 100) * 100 : 0;
+  if (discount) lines.push({ name: "Скидка за кейс 50%" + (pkg.gc ? " на настройку школы" : " на бота"), sum: -discount, minus: true });
+  // Скидка за кейс на сайт 50%: первым трём клиентам по сайтам, только на сам сайт (без опций и часов)
+  const siteDeal = !!document.getElementById("siteCase").checked && siteBase > 0;
+  const siteDiscount = siteDeal ? Math.round(siteBase * k * 0.5 / 100) * 100 : 0;
+  if (siteDiscount) lines.push({ name: "Скидка за кейс 50% на сайт", sum: -siteDiscount, minus: true });
+  const project = work + urgentSum - discount - siteDiscount;
+
+  // Аудит и ТЗ: без скидки за кейс и без срочности; аудит 100% вперёд, ТЗ 50/50
+  let audits = 0, auditMax = 0, auditPrepay = 0, ad0 = 0, ad1 = 0;
+  AUDITS.forEach(o => {
+    if (optStatus(o) === "on" && state.checked.has(o.id)) {
+      audits += o.price; auditMax += o.max || o.price;
+      auditPrepay += o.pay === "full" ? o.price : o.price / 2;
+      ad0 = Math.max(ad0, o.days[0]); ad1 = Math.max(ad1, o.days[1]);
+      lines.push({ name: o.max ? o.name + " (вилка до " + rub(o.max) + ")" : o.name, sum: o.price });
+    }
+  });
+  const deduct = document.getElementById("auditDeduct").checked && state.pkg !== "none" && audits > 0;
+  const credit = deduct ? Math.min(audits, project) : 0;
+  if (credit) lines.push({ name: "Зачёт аудита и ТЗ в стоимость проекта", sum: -credit, minus: true });
+  const full = work + urgentSum + audits;
+  const total = project + audits - credit;
+  const totalMax = total + (auditMax - audits);
+  const prepay = Math.round(auditPrepay + (project - credit) / 2);
+
+  const add = Math.floor(extra / 2); // +1 день на каждые 2 позиции сверх пакета
+  // бот и сайт делаются параллельно: берём больший срок
+  // закрытый клуб (бот с доступом в канал, кроме «Запуска») делается за 3–4 дня, правило Кирилла 11.12
+  const club = state.checked.has("closed") && pkg.price && pkg.id !== "launch" && !pkg.gc;
+  const pd = club ? [3, 4] : pkg.days, addB = club ? 0 : add;
+  const b0 = Math.max(pd[0], sd0), b1 = Math.max(pd[1], sd1);
+  let d0 = b0 ? b0 + addB : sites ? Math.max(1, add) : 0, d1 = b1 ? b1 + addB : sites ? Math.max(1, add) : 0;
+  if (urgent) { d0 = d0 && Math.max(1, Math.ceil(d0 / 2)); d1 = d1 && Math.max(1, Math.ceil(d1 / 2)); }
+  d0 += ad0; d1 += ad1; // аудит или ТЗ идут до проекта
+  return { pkg, sites, lines, total, totalMax, full, discount: discount + siteDiscount, credit, audits, auditPrepay, prepay, d0, d1, support: document.getElementById("support").value };
+}
+
+function update() {
+  const platform = PLATFORMS.find(p => p.id === state.platform);
+  document.getElementById("platformNote").textContent = platformNote();
+  const pkg = PACKAGES.find(p => p.id === state.pkg);
+  document.getElementById("pkgIncludes").textContent = "Входит: " + pkg.includes;
+
+  OPTIONS.concat(SITES, AUDITS).forEach(o => {
+    const st = optStatus(o), row = document.getElementById("row-" + o.id), cb = document.getElementById("op-" + o.id);
+    row.classList.toggle("inc", st === "inc"); row.classList.toggle("off", st === "off");
+    cb.disabled = st !== "on"; cb.checked = st === "inc" || (st === "on" && state.checked.has(o.id));
+    let p = st === "inc" ? (o.audit ? "входит в ТЗ" : "входит") : (o.id === "migration" ? "от " + rub(o.price) : o.max ? rub(o.price) + "–" + rub(o.max) : "+" + rub(optCost(o)));
+    if (st === "off") {
+      if (state.pkg === "none") p = "выберите тип бота";
+      else if (curPkg().gc) p = "не для GetCourse";
+      else if (o.platform === "instagram") p = "не в MaviBot";
+      else p = "нужна оплата";
+    }
+    document.getElementById("price-" + o.id).textContent = p;
+    if (o.count) document.getElementById("cnt-" + o.id).textContent = state.counts[o.id];
+    row.querySelectorAll(".stepper button").forEach(b => b.disabled = st !== "on");
+  });
+
+  const r = calc();
+  document.getElementById("total").textContent = "от " + rub(r.total);
+  document.getElementById("prepayLabel").textContent = r.audits ? "к оплате вперёд" : "предоплата 50%";
+  document.getElementById("old").textContent = r.discount ? "без скидки от " + rub(r.full - r.credit) : "";
+  document.getElementById("dealnote").textContent = r.discount ? "Экономия " + rub(r.discount) : "";
+  document.getElementById("prepay").textContent = "от " + rub(r.prepay);
+  document.getElementById("days").textContent = (r.d0 === r.d1 ? r.d0 : r.d0 + "–" + r.d1) + " " + daysWord(r.d1);
+  document.getElementById("lines").innerHTML = r.lines.map(l =>
+    `<li class="${l.minus ? "minus" : ""}"><span>${l.name}</span><span>${l.sum < 0 ? "−" + rub(-l.sum) : rub(l.sum)}</span></li>`).join("");
+  document.getElementById("monthly").textContent = r.support !== "none"
+    ? "Сопровождение «" + SUPPORT_NAME[r.support] + "»: " + rub(SUPPORT[r.support]) + " в месяц, оплата за месяц вперёд, в итог не входит." : "";
+}
+
+function copyCalc() {
+  const r = calc(), platform = PLATFORMS.find(p => p.id === state.platform);
+  const t = [
+    r.pkg.gc ? "Расчёт стоимости настройки школы на GetCourse" : !r.pkg.price && r.sites ? "Расчёт стоимости сайта" : r.sites ? "Расчёт стоимости чат-бота и сайта" : "Расчёт стоимости чат-бота",
+    r.pkg.gc || !r.pkg.price ? null : "Платформа: " + platform.name,
+    r.pkg.gc ? "Что входит: " + r.pkg.includes : r.pkg.price ? "Тип бота: " + r.pkg.name + ". Входит: " + r.pkg.includes : r.sites ? "Сайт без чат-бота." : "Аудит или ТЗ без сборки нового бота.",
+    "",
+    ...r.lines.map(l => l.name + ": " + (l.sum < 0 ? "минус " + rub(-l.sum) : rub(l.sum))),
+    "",
+    "Итого ориентировочно: от " + rub(r.total) + (r.totalMax > r.total ? " до " + rub(r.totalMax) : "") + (r.discount ? " (без скидки от " + rub(r.full - r.credit) + ")" : ""),
+    r.audits ? "К оплате вперёд: " + rub(r.prepay) + ". Аудит оплачивается полностью вперёд, ТЗ и проект 50/50." : "Предоплата 50%: " + rub(r.prepay) + ", остальное после запуска.",
+    "Срок: " + (r.d0 === r.d1 ? r.d0 : r.d0 + "–" + r.d1) + " " + daysWord(r.d1) + " после получения материалов и доступов.",
+    r.support !== "none" ? "Сопровождение «" + SUPPORT_NAME[r.support] + "»: " + rub(SUPPORT[r.support]) + " в месяц." : "",
+    r.pkg.price || r.pkg.gc ? platformNote() : null,
+    "Точную сумму назову после демо или разбора, когда станет понятен объём."
+  ].filter(x => x !== null).filter((x, i, a) => !(x === "" && a[i - 1] === "")).join("\n");
+  const ta = document.getElementById("copyText"), msg = document.getElementById("copied");
+  ta.value = t;
+  navigator.clipboard.writeText(t).then(() => { msg.textContent = "Расчёт скопирован, можно вставить в переписку."; ta.hidden = true; })
+    .catch(() => { ta.hidden = false; ta.select(); msg.textContent = "Скопировать не получилось, выделите текст ниже и скопируйте вручную."; });
+}
+
+
+    return { PLATFORMS, PACKAGES, OPTIONS, SITES, AUDITS, SUPPORT, SUPPORT_NAME, state, calc, optStatus, curPkg, platformNote, copyCalc, els };
+  }
+  const CALC = {};
+  CALC.catalog = function () {
+    const E = engine();
+    return { platforms: E.PLATFORMS.map(p => ({ id: p.id, name: p.name })), packages: E.PACKAGES.map(p => ({ id: p.id, name: p.name, price: p.price, gc: !!p.gc })),
+      options: E.OPTIONS.concat(E.SITES, E.AUDITS).map(o => ({ id: o.id, name: o.name, count: !!o.count, maxCount: o.maxCount || 9 })), support: Object.keys(E.SUPPORT) };
+  };
+  CALC.run = function (a) {
+    a = { platform: "salebot", pkg: "sales", opts: {}, urgent: false, caseDeal: true, support: "none", deduct: false, noConsents: false, ...(a || {}) };
+    const E = engine();
+    E.els.urgent.checked = !!a.urgent; E.els.caseDeal.checked = a.caseDeal !== false; E.els.support.value = a.support || "none"; E.els.auditDeduct.checked = !!a.deduct;
+    if (!E.PLATFORMS.some(p => p.id === a.platform)) throw new Error("Нет платформы " + a.platform);
+    if (!E.PACKAGES.some(p => p.id === a.pkg)) throw new Error("Нет пакета " + a.pkg);
+    E.state.platform = a.platform; E.state.pkg = a.pkg;
+    const all = E.OPTIONS.concat(E.SITES, E.AUDITS), notes = [];
+    for (const [id, n] of Object.entries(a.opts || {})) {
+      const o = all.find(x => x.id === id); if (!o) throw new Error("Нет опции " + id);
+      E.state.checked.add(id); if (o.count) E.state.counts[id] = Math.max(1, Math.min(o.maxCount || 9, Number(n) || 1));
+    }
+    if (E.state.checked.has("payment") && !a.noConsents) E.state.checked.add("consents");
+    for (const id of E.state.checked) {
+      const o = all.find(x => x.id === id), st = E.optStatus(o);
+      if (st === "inc") notes.push(o.name + (o.audit ? ": уже входит в ТЗ" : ": уже входит в пакет"));
+      if (st === "off") notes.push(o.name + ": недоступно, не посчитано");
+    }
+    const r = E.calc();
+    E.copyCalc();
+    return { pkg: r.pkg.name, pkgId: r.pkg.id, total: r.total, totalMax: r.totalMax, full: r.full, discount: r.discount, prepay: r.prepay,
+      days: r.d0 === r.d1 ? String(r.d0) : r.d0 + "–" + r.d1, lines: r.lines.map(l => ({ name: l.name, sum: l.sum })), notes, text: E.els.copyText.value || "" };
+  };
+  root.CALC = CALC;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>
+"use strict";
+const CALC_VERSION="1796985491-3db4";
+const SOURCES=[["tgstat","Telegram / TGStat"],["tgbot","Telegram-заказы и чаты (бот)"],["vk","ВКонтакте"],["instagram","Instagram"],["threads","Threads"],["birzhi","Kwork · Авито · YouDo"],["inbound","Сам написал / рекомендация"],["site","Сайт и демо-бот"],["partner","Партнёр"]];
+const SRC=Object.fromEntries(SOURCES); const srcName=k=>SRC[k]||k||"Не указан";
+const DEFAULT_NICHES=["Психолог","Нутрициолог","Врач","Логопед","Репетитор","Коуч","Астролог","Таролог","Фитнес-тренер","Йога","Косметолог","Стилист","Английский"];
+const TEMPS=[["hot","Горячий"],["warm","Тёплый"],["cold","Холодный"]];
+const TASK_KINDS=[["call","Созвон"],["promise","Обещал"],["todo","Задача"],["review","Отзыв"],["support","Сопровождение"]];
+const LIST_TABS=[["work","В работе",["sent","wait","talk","demo"]],["deals","Проекты",["contract","prepaid","delivered"]],["ready","Можно писать",["ready"]],["new","Не разобран",["new"]],["later","Позже",["later"]],["closed","Закрыто",["skip","lost","paid"]],["all","Все",null],["trash","Корзина",null]];
+const SALEBOT_PROJECT=903378;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rub=n=>Math.round(n||0).toLocaleString("ru-RU")+" ₽";
+const today=()=>CRM.todayIso();
+const ym=()=>today().slice(0,7);
+const MONTHS=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const monthName=m=>{const [y,mm]=m.split("-");return MONTHS[+mm-1]+" "+y};
+const DOW=["ВС","ПН","ВТ","СР","ЧТ","ПТ","СБ"];
+
+let db=null, downloads=null, demo=false, ready=false;
+let all=[], tasks=[], config={};
+let ui={view:"today",tab:"work",q:"",src:"",niche:"",funnel:null,month:ym(),per:"30"};
+try{const s=JSON.parse(localStorage.getItem("srm-ui")||"null");if(s)ui={...ui,view:s.view||ui.view,tab:s.tab||ui.tab,per:["all","30","7"].includes(s.per)?s.per:ui.per}}catch(e){}
+const saveUi=()=>{try{localStorage.setItem("srm-ui",JSON.stringify({view:ui.view,tab:ui.tab,per:ui.per}))}catch(e){}};
+let fundDelArm=null;
+let open=null; // {id} открытая карточка или {calc:...}
+const rules=()=>({...CRM.DEFAULT_RULES,...(config.rules||{})});
+const goal=()=>CRM.num(config.goal)||120000;
+const iph=()=>({target:150000,saved:0,...(config.iphones||{})});
+const fund=()=>CRM.fundOf(config);
+const leads=()=>all.filter(l=>!l.deleted);
+const byId=id=>all.find(l=>l.id===id);
+
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+function fail(e){const c=(e&&e.code)||"unknown";toast(c==="quota_exceeded"?"База заполнена":c==="not_granted"?"Странице не дали доступ к базе":`Не сохранилось (код: ${c})`)}
+
+/* ---------- запись ---------- */
+const busy=new Set();
+async function patch(id,data){
+  if(demo){Object.assign(byId(id),data);$("layer").querySelectorAll("[data-dirty]").forEach(el=>delete el.dataset.dirty);render();return true}
+  if(!db){toast("База не подключена");return false}
+  if(busy.has(id)){toast("Секунду, сохраняю предыдущее действие");return false}
+  busy.add(id);
+  try{await db.collection("leads").doc(id).update(data);
+    // сразу применяем у себя, чтобы следующий клик считался от новой версии, а не ждал снимка базы
+    const l=byId(id);if(l)Object.assign(l,CRM.normalize({...l,...data}));
+    $("layer").querySelectorAll("[data-dirty]").forEach(el=>delete el.dataset.dirty);
+    return true}catch(e){fail(e);return false}finally{busy.delete(id)}
+}
+async function addLead(id,doc){
+  if(demo){all.push({id,...doc});render();return true}
+  try{await db.collection("leads").doc(id).set(doc);return true}catch(e){fail(e);return false}
+}
+async function saveTask(t){
+  const id=t.id||("t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+  const {id:_,...doc}={...t,created:t.created||Date.now()};
+  if(demo){const i=tasks.findIndex(x=>x.id===id);if(i>=0)tasks[i]={id,...doc};else tasks.push({id,...doc});render();return true}
+  try{await db.collection("tasks").doc(id).set(doc);return true}catch(e){fail(e);return false}
+}
+async function delTask(id){
+  if(demo){tasks=tasks.filter(t=>t.id!==id);render();return}
+  try{await db.collection("tasks").doc(id).delete()}catch(e){fail(e)}
+}
+async function saveConfig(d){
+  config={...config,...d};
+  if(demo){render();return}
+  try{await db.doc("config/main").set(config)}catch(e){fail(e)}
+}
+
+/* ---------- ссылки ---------- */
+function writeUrl(l){
+  const c=String(l.contact||"");
+  let m=c.match(/(?:t\.me\/|telegram\.me\/|@)([A-Za-z0-9_]{4,})/); if(m&&!/vk\.(com|ru)/i.test(c))return "https://t.me/"+m[1];
+  m=c.match(/(?:tg\s*id|id)\s*[:=]?\s*(\d{5,})/i); if(m)return "tg://user?id="+m[1];
+  m=c.match(/(?:https?:\/\/)?(?:vk\.com|vk\.ru)\/[\w.]+/i); if(m)return (m[0].startsWith("http")?"":"https://")+m[0];
+  m=c.match(/https?:\/\/\S+/); return m?m[0]:"";
+}
+const salebotUrl=l=>l.salebotId?`https://salebot.pro/projects/${SALEBOT_PROJECT}/clients/${encodeURIComponent(l.salebotId)}`:"";
+function href(u){u=String(u||"").trim().split(/\s/)[0];if(/^https?:\/\//i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+\//.test(u))return"https://"+u;return""}
+
+/* ---------- отрисовка ---------- */
+function render(){
+  document.querySelectorAll(".nav").forEach(b=>b.setAttribute("aria-current",b.dataset.view===ui.view?"page":"false"));
+  const t=CRM.today(all,tasks,{date:today(),rules:rules()});
+  const nt=$("navToday");nt.hidden=!t.length;nt.textContent=t.length;
+  const v={today:viewToday,clients:viewClients,planner:viewPlanner,money:viewMoney,stats:viewStats,fund:viewFund,calc:viewCalc,settings:viewSettings}[ui.view]||viewToday;
+  const keepFocus=document.activeElement&&document.activeElement.id;
+  const sel=document.activeElement&&document.activeElement.selectionStart;
+  $("main").innerHTML=(demo?`<div class="demo">Пример: база не подключена, показаны вымышленные клиенты. Изменения не сохраняются.</div>`:"")+v();
+  if(keepFocus&&$(keepFocus)&&$(keepFocus).closest("#main")){const el=$(keepFocus);el.focus();try{if(sel!=null)el.setSelectionRange(sel,sel)}catch(e){}}
+  renderLayer();saveUi();
+}
+function header(title,extra=""){
+  const d=new Date();
+  return `<div class="top"><h1>${title}</h1><span class="date">${DOW[d.getDay()]} · ${CRM.ddmm(today())}.${today().slice(0,4)}</span><span style="margin-left:auto" class="row">${extra}<button class="btn" data-act="new">+ Клиент</button></span></div>`;
+}
+function kpis(){
+  const m=CRM.moneyMonth(all,ym()), w=CRM.waiting(all), p=CRM.planned(all), g=goal();
+  const F=fund(), FP=CRM.fundPlan(F), FS=CRM.fundSaved(F), next=CRM.fundBought(F,FS.goal).find(i=>!i.done);
+  const fTot=FP.cushion+FP.goal, fNow=Math.min(FS.cush,FP.cushion)+FS.goal;
+  const pct=Math.min(100,m.total/g*100);
+  return `<section class="kpis">
+    <div class="card kpi"><div class="lab">Заработано · ${monthName(ym()).split(" ")[0]}</div><div class="v">${rub(m.total).replace(" ₽","")} <small>/ ${rub(g)}</small></div>
+      <div class="s"><b>${rub(m.full)}</b> полные + <b>${rub(m.prepay)}</b> предоплаты</div><div class="prog"><i style="width:${pct}%"></i></div></div>
+    <div class="card kpi"><div class="lab">Ждёт вторых частей</div><div class="v">${rub(w.sum)}</div>
+      <div class="s">${w.deals.length?w.deals.slice(0,2).map(d=>esc(d.who.split(",")[0])+" "+rub(d.sum)).join(" · ")+(w.deals.length>2?" · …":""):"нет проектов в работе"}</div></div>
+    <div class="card kpi"><div class="lab">В планах</div><div class="v">${rub(p.contract)}</div>
+      <div class="s">договоры · ещё <b>${rub(p.offer)}</b> «может быть»</div></div>
+    <div class="card kpi" data-act="view" data-v="fund" style="cursor:pointer"><div class="lab">Фонд: подушка и цель</div><div class="v">${rub(fNow).replace(" ₽","")} <small>/ ${rub(fTot)}</small></div>
+      <div class="s">${FS.cush<FP.cushion?`подушка <b>${rub(FS.cush)}</b> из ${rub(FP.cushion)}`:next?`дальше <b>${esc(next.title)}</b>, нужно ещё ${rub(next.at-FS.goal)}`:"<b>всё накоплено</b>"}</div><div class="prog"><i style="width:${Math.min(100,fNow/(fTot||1)*100)}%"></i></div></div>
+  </section>`;
+}
+function itemRow(x){
+  const l=x.leadId?byId(x.leadId):null;
+  const name=l?esc(l.name):"Без клиента";
+  if(!CRM.KIND_LABEL[x.kind])x={...x,kind:"todo"};
+  const tag=x.kind==="call"&&x.time?`${CRM.KIND_LABEL.call} ${esc(x.time)}`:CRM.KIND_LABEL[x.kind];
+  const when=x.overdue?`<span class="red">просрочено с ${CRM.ddmm(x.due)}</span>`:"";
+  const w=l?writeUrl(l):"";
+  let acts="";
+  const wr=w?`<a class="btn sm o" href="${esc(w)}" target="_blank" rel="noopener">Написать</a>`:"";
+  if(x.taskId)acts=`<button class="btn sm g" data-act="snooze" data-task="${esc(x.taskId)}">Завтра</button><button class="btn sm" data-act="done" data-task="${esc(x.taskId)}">Готово</button>`;
+  else if(x.kind==="draft")acts=`${wr}<button class="btn sm" data-act="send" data-id="${esc(x.leadId)}" data-i="${Number(x.idx)}">Отправил</button>`;
+  else if(x.kind==="close")acts=`<button class="btn sm g" data-act="touch" data-id="${esc(x.leadId)}">Написал ещё</button><button class="btn sm" data-act="close" data-id="${esc(x.leadId)}">Закрыть</button>`;
+  else if(x.kind==="check")acts=`<button class="btn sm o" data-act="reply" data-id="${esc(x.leadId)}">Ответил</button><button class="btn sm" data-act="close" data-id="${esc(x.leadId)}">Закрыть</button>`;
+  else acts=`${wr}<button class="btn sm" data-act="touch" data-id="${esc(x.leadId)}">Написал</button>`;
+  return `<div class="it${x.overdue?" over":""}"><span class="tag k-${x.kind}">${esc(tag)}</span>
+    <span class="who" ${l?`data-act="open" data-id="${esc(l.id)}"`:""}>${x.taskId?esc(x.label)+(l?` · ${name}`:""):name}<small>${x.taskId?"":esc(x.label)+" · "}${when||(l&&l.lastTouch?"последнее касание "+CRM.ddmm(l.lastTouch):"")}</small></span>
+    <span class="acts">${acts}</span></div>`;
+}
+function funnelCard(){
+  const f=CRM.funnel(all), max=Math.max(1,f[0].n);
+  return `<div class="card"><div class="h"><h2>Воронка до оплаты</h2><span>${leads().length} в базе</span></div><div class="funnel">`+
+    f.map((s,i)=>`<button class="st" data-act="funnel" data-i="${i}"><span>${s.stage}</span><span class="tr"><i style="width:${s.n/max*100}%"></i></span><span class="n"><b>${s.n}</b>${i&&f[i-1].n?" · "+Math.round(s.n/f[i-1].n*100)+"%":""}${s.sum?"<br>"+rub(s.sum):""}</span></button>`).join("")+
+    `</div><p class="note" style="margin-top:12px">Клиент считается на всех этапах, которые прошёл. Нажмите этап, чтобы открыть список.</p></div>`;
+}
+function viewToday(){
+  const t=CRM.today(all,tasks,{date:today(),rules:rules()});
+  const first=t.filter(x=>x.kind==="first"), rest=t.filter(x=>x.kind!=="first");
+  const over=t.filter(x=>x.overdue).length;
+  const pl=CRM.planner(tasks,today(),all);
+  return header("Сегодня")+kpis()+`<section class="grid">
+    <div class="card"><div class="h"><h2>Что сделать сегодня</h2><span>${rest.length} дел${over?` · <span class="red">${over} просрочено</span>`:""}</span></div>
+      <div class="list">${rest.map(itemRow).join("")||`<p class="empty">${ready?"На сегодня всё сделано. Новые напоминания появятся сами, когда подойдёт срок.":"Загружаю клиентов…"}</p>`}
+      ${first.length?`<div class="it"><span class="tag">Первое</span><span class="who" data-act="tab" data-tab="ready">${first.length} разобраны и ждут первого сообщения<small>текст и вариант в карточке каждого</small></span><span class="acts"><button class="btn sm o" data-act="tab" data-tab="ready">Открыть</button></span></div>`:""}</div></div>
+    ${funnelCard()}</section>
+    <section class="card"><div class="h"><h2>Ближайшие задачи</h2><button class="btn sm o" data-act="newtask">+ Задача</button></div>${plannerCols(pl,true)}</section>`;
+}
+function taskCard(t){
+  const l=t.leadId?byId(t.leadId):null;
+  return `<div class="task"><input type="checkbox" id="tk-${esc(t.id)}" data-act="done" data-task="${esc(t.id)}" aria-label="Готово: ${esc(t.title)}"><span><span class="who" data-act="${l?"open":"edittask"}" data-id="${esc(l?l.id:"")}" data-task="${esc(t.id)}">${esc(t.title)}</span><small>${CRM.KIND_LABEL[t.kind]||"Задача"} · ${t.due?CRM.ddmm(t.due):"без даты"}${t.time?" "+esc(t.time):""}${l?" · "+esc(l.name.split(",")[0]):""}</small></span></div>`;
+}
+function plannerCols(pl,short){
+  const cols=[["overdue","Просрочено",true],["today","Сегодня"],["tomorrow","Завтра"],["week","Неделя"]];
+  if(!short)cols.push(["later","Позже"]);
+  return `<div class="plan" style="${short?"":"grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"}">`+cols.map(([k,lab,r])=>`<div class="col"><h3 class="${r&&pl[k].length?"r":""}">${lab} · ${pl[k].length}</h3>${pl[k].map(taskCard).join("")||`<p class="empty">Пусто</p>`}</div>`).join("")+`</div>`;
+}
+function viewPlanner(){
+  return header("Планер",`<button class="btn o" data-act="newtask">+ Задача</button>`)+`<section class="card">${plannerCols(CRM.planner(tasks,today(),all),false)}</section>`;
+}
+function listRows(){
+  let L;
+  const tab=LIST_TABS.find(t=>t[0]===ui.tab)||LIST_TABS[0];
+  if(ui.funnel!=null){L=leads().filter(l=>CRM.rank(l)===ui.funnel+1);}
+  else if(ui.q.trim())L=CRM.search(all.filter(l=>ui.tab==="trash"?l.deleted:!l.deleted),ui.q);
+  else if(tab[0]==="trash")L=all.filter(l=>l.deleted);
+  else L=leads().filter(l=>!tab[2]||tab[2].includes(l.status));
+  if(ui.src)L=L.filter(l=>l.source===ui.src);
+  if(ui.niche)L=L.filter(l=>(l.niche||"")===ui.niche);
+  return L.sort((a,b)=>{const da=a.nextTouch||"9999",dbb=b.nextTouch||"9999";return da<dbb?-1:da>dbb?1:(b.created||0)-(a.created||0)});
+}
+function viewClients(){
+  const pool=leads(), dm=new Map();
+  for(const l of pool)for(const k of new Set(CRM.keysOf(l))){dm.set(k,(dm.get(k)||0)+1)}
+  const L=listRows();
+  const tabs=LIST_TABS.map(([id,lab,st])=>{const n=id==="trash"?all.length-pool.length:st?pool.filter(l=>st.includes(l.status)).length:pool.length;return `<button class="tab" role="tab" aria-selected="${ui.funnel==null&&ui.tab===id}" data-act="tab" data-tab="${id}">${lab}<span class="n">${n}</span></button>`}).join("");
+  const srcs=[...new Set(pool.map(l=>l.source).filter(Boolean))];
+  const niches=[...new Set(pool.map(l=>l.niche).filter(Boolean))].sort();
+  const rows=L.slice(0,300).map(l=>{
+    const dup=CRM.keysOf(l).some(k=>dm.get(k)>1)&&!l.deleted;
+    const sum=(l.deals||[]).filter(d=>d.status!=="cancelled").reduce((a,d)=>a+CRM.num(d.sum),0)||CRM.num(l.amount);
+    return `<tr data-act="open" data-id="${esc(l.id)}"><td><b>${esc(l.name)}</b>${dup?` <span class="dup">дубль</span>`:""}<span class="sub">${esc(l.niche||"Без ниши")} · ${esc(srcName(l.source))}${l.clientNo?" · "+esc(l.clientNo):""}</span></td>
+      <td><span class="pill p-${esc(l.status)}">${esc(CRM.ST[l.status]||l.status)}</span>${l.reason?`<span class="sub">${esc(l.reason.slice(0,80))}</span>`:""}</td>
+      <td class="mono">${sum?rub(sum):"—"}</td>
+      <td class="mono">${l.touches||0}× ${l.lastTouch?CRM.ddmm(l.lastTouch):""}${l.nextTouch?`<span class="sub ${l.nextTouch<today()?"red":""}">→ ${CRM.ddmm(l.nextTouch)}</span>`:""}</td>
+      <td class="sub" style="max-width:280px">${esc((l.agreed||l.pain||"").slice(0,120))}</td></tr>`}).join("");
+  return header("Клиенты")+`<section class="card" style="display:grid;gap:12px">
+    <div class="tabs" role="tablist">${tabs}</div>
+    ${ui.funnel!=null?`<p class="note">Этап воронки: <b>${CRM.FUNNEL[ui.funnel]}</b> · <button class="btn sm g" data-act="tab" data-tab="${ui.tab}">Сбросить</button></p>`:""}
+    <div class="row"><input type="search" id="q" placeholder="Имя, @ник, прозвище, ссылка, К###" value="${esc(ui.q)}" aria-label="Поиск">
+      <select id="fSrc" aria-label="Источник"><option value="">Все источники</option>${srcs.map(s=>`<option value="${esc(s)}"${s===ui.src?" selected":""}>${esc(srcName(s))}</option>`).join("")}</select>
+      <select id="fNiche" aria-label="Ниша"><option value="">Все ниши</option>${niches.map(s=>`<option${s===ui.niche?" selected":""}>${esc(s)}</option>`).join("")}</select>
+      ${downloads?`<button class="btn sm g" data-act="export">Скачать копию</button><button class="btn sm g" data-act="csv">Excel (CSV)</button>`:""}</div>
+    <div class="tablebox"><table><thead><tr><th>Клиент</th><th>Статус</th><th>Сумма</th><th>Касания</th><th>Договорились / боль</th></tr></thead><tbody>${rows}</tbody></table>
+    ${L.length?L.length>300?`<p class="note">Показаны первые 300 из ${L.length}. Уточните поиск.</p>`:"":`<p class="empty">${ui.q?"Такого клиента нет. Можно добавлять.":"В этом разделе пусто."}</p>`}</div></section>`;
+}
+function moneyChart(month){
+  const days=new Date(+month.slice(0,4),+month.slice(5,7),0).getDate();
+  const by=CRM.moneyByDay(all,month), g=goal();
+  let cum=0;const pts=[];for(let d=1;d<=days;d++){cum+=by[`${month}-${String(d).padStart(2,"0")}`]||0;pts.push(cum)}
+  const isNow=month===ym(), lastDay=isNow?+today().slice(8,10):days;
+  const p=CRM.planned(all), w=CRM.waiting(all);
+  const proj=isNow?cum+p.contract+w.sum:cum;
+  const max=Math.max(g,proj,cum)*1.08||1;
+  const W=600,Hh=200,top=18,bot=22,X=d=>(d-1)/(days-1)*W,Y=v=>top+(1-v/max)*(Hh-top-bot);
+  const line=pts.slice(0,lastDay).map((v,i)=>`${X(i+1).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const endV=pts[lastDay-1]||0;
+  const ticks=[0,.5,1].map(f=>Math.round(max/1.08*f/1000)*1000);
+  return `<svg class="chart" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Деньги по дням">
+    <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".4"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="2" y="${Y(v)-4}" fill="var(--muted)" font-size="10" font-family="JetBrains Mono">${v.toLocaleString("ru-RU")}</text>`).join("")}
+    <line x1="0" x2="${W}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--warm)" stroke-dasharray="4 5"/>
+    <text x="${W-4}" y="${Y(g)-5}" fill="var(--warm)" font-size="10" text-anchor="end" font-family="JetBrains Mono">цель ${g.toLocaleString("ru-RU")}</text>
+    <polygon points="0,${Y(0)} ${line} ${X(lastDay)},${Y(0)}" fill="url(#gg)"/>
+    <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    ${isNow&&proj>endV?`<line x1="${X(lastDay)}" y1="${Y(endV)}" x2="${W}" y2="${Y(proj)}" stroke="var(--accent)" stroke-dasharray="5 6" opacity=".55" vector-effect="non-scaling-stroke"/>`:""}
+    <circle cx="${X(lastDay)}" cy="${Y(endV)}" r="4" fill="var(--accent)"/>
+    <text x="${Math.min(W-40,Math.max(40,X(lastDay)))}" y="${Y(endV)-9}" fill="var(--ink)" font-size="11" text-anchor="middle" font-family="JetBrains Mono">${endV.toLocaleString("ru-RU")}</text>
+    <text x="0" y="${Hh-4}" fill="var(--muted)" font-size="10" font-family="JetBrains Mono">1</text><text x="${W}" y="${Hh-4}" fill="var(--muted)" font-size="10" text-anchor="end" font-family="JetBrains Mono">${days}</text>
+  </svg>`;
+}
+function donut(){
+  const a=CRM.moneyMonth(all,ym()).total, b=CRM.waiting(all).sum, c=CRM.planned(all).contract, d=CRM.planned(all).offer, tot=a+b+c+d;
+  const segs=[[a,"var(--accent)","Пришло в этом месяце"],[b,"var(--warm)","Ждёт вторых частей"],[c,"var(--violet)","Договоры"],[d,"var(--cold)","Может быть"]];
+  let off=25;const arcs=tot?segs.filter(s=>s[0]).map(([v,col])=>{const p=v/tot*100;const s=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;off-=p;return s}).join(""):"";
+  return `<div class="donut"><svg viewBox="0 0 42 42" width="100%" role="img" aria-label="Где деньги"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--track)" stroke-width="5"/>${arcs}<text x="21" y="21.2" text-anchor="middle" fill="var(--ink)" font-size="${shortRub(tot).length>6?3.4:4.2}" font-family="Unbounded" font-weight="700">${shortRub(tot)}</text><text x="21" y="26" text-anchor="middle" fill="var(--muted)" font-size="2.6" font-family="Onest">₽ всего</text></svg>
+    <div class="leg">${segs.map(([v,c,t])=>`<div><i style="background:${c}"></i>${t}<b>${rub(v)}</b></div>`).join("")}</div></div>`;
+}
+function monthBars(m){
+  const M=CRM.moneyMonths(all,m,6), max=Math.max(1,...M.map(x=>x.total));
+  return `<div class="mbars">${M.map(x=>`<div class="mb${x.ym===m?" cur":""}" title="${esc(monthName(x.ym))}: ${rub(x.total)}, полные ${rub(x.full)}, предоплаты ${rub(x.prepay)}"><span class="v">${x.total?shortRub(x.total):"0"}</span>${x.prepay?`<i class="p" style="height:${x.prepay/max*120}px"></i>`:""}${x.full?`<i class="f" style="height:${x.full/max*120}px"></i>`:""}${x.total?"":`<i class="f" style="height:2px;opacity:.3"></i>`}</div>`).join("")}</div>
+    <div class="mlab">${M.map(x=>`<span${x.ym===m?' style="color:var(--accent)"':""}>${MONTHS[+x.ym.slice(5)-1].slice(0,3)}${x.clients?`<br>${x.clients} кл.`:""}</span>`).join("")}</div>
+    <div class="lg"><span><i style="background:var(--accent)"></i>полные оплаты и остатки</span><span><i style="background:var(--violet)"></i>предоплаты</span></div>`;
+}
+function monthCompare(m){
+  const s=CRM.monthSummary(all,m), p=CRM.monthSummary(all,CRM.prevMonth(m));
+  const d=(a,b,money)=>{if(a===b)return `<span class="pm">=</span>`;const up=a>b;return `<span class="pm"><span class="delta ${up?"up":"dn"}">${up?"▲":"▼"} ${money?shortRub(Math.abs(a-b)):Math.abs(a-b)}</span></span>`};
+  const R=(t,a,b,money,txt)=>`<span>${t}</span><b>${txt!=null?txt:money?rub(a):a}</b>${d(a,b,money)}`;
+  return `<div class="kv3">${R("Пришло",s.money.total,p.money.total,true)}${R("полные и остатки",s.money.full,p.money.full,true)}${R("предоплаты",s.money.prepay,p.money.prepay,true)}
+    ${R("Клиентов заплатили",s.paidCount,p.paidCount)}${R("Средний чек",s.avg,p.avg,true,s.avg?rub(s.avg):"—")}
+    ${R("Написал людям",s.wrote,p.wrote,false,`${s.wrote} <span class="mono" style="color:var(--muted)">· ${s.touches} сообщ.</span>`)}${R("Ответили",s.replied,p.replied,false,`${s.replied}${s.wrote?` <span class="mono" style="color:var(--muted)">· ${Math.round(s.replied/s.wrote*100)}%</span>`:""}`)}</div>
+    <p class="note" style="margin-top:10px">Стрелки: разница с прошлым месяцем (${esc(monthName(CRM.prevMonth(m)))}: пришло ${rub(p.money.total)}).</p>`;
+}
+function viewMoney(){
+  const m=ui.month, s=CRM.monthSummary(all,m), w=CRM.waiting(all);
+  const months=[...new Set([ym(),...CRM.allPayments(all).map(p=>p.d.slice(0,7))])].sort().reverse();
+  const pays=CRM.allPayments(all).filter(p=>p.d.startsWith(m)).sort((a,b)=>a.d<b.d?1:-1);
+  return header("Деньги и итоги",`<select id="fMonth" aria-label="Месяц">${months.map(x=>`<option value="${esc(x)}"${x===m?" selected":""}>${esc(monthName(x))}</option>`).join("")}</select>`)+(m===ym()?kpis():"")+
+  `<section class="grid"><div class="card"><div class="h"><h2>Деньги по дням · ${monthName(m)}</h2><span>${rub(s.money.total)}</span></div>${moneyChart(m)}<p class="note">Сплошная линия: сколько пришло к этому дню. Пунктир: если закроются договоры и вторые части.</p></div>
+  <div class="card"><div class="h"><h2>Где деньги</h2></div>${donut()}</div></section>
+  <section class="grid"><div class="card"><div class="h"><h2>По месяцам</h2><span>полгода</span></div>${monthBars(m)}</div>
+  <div class="card"><div class="h"><h2>Итоги месяца</h2><span>против ${monthName(CRM.prevMonth(m)).split(" ")[0]}</span></div>${monthCompare(m)}</div></section>
+  <section class="grid"><div class="card">
+    <div class="h" style="margin:0 0 12px"><h2>Поступления</h2><span>${monthName(m)}</span></div>
+    <div class="list">${pays.map(p=>{const l=byId(p.leadId);return `<div class="it" style="grid-template-columns:52px minmax(0,1fr) auto"><span class="mono">${CRM.ddmm(p.d)}</span><span class="who" data-act="open" data-id="${esc(p.leadId)}">${esc(l?l.name:"?")}<small>${p.kind==="prepay"?"предоплата":"оплата / остаток"}</small></span><b class="mono">${rub(p.sum)}</b></div>`}).join("")||`<p class="empty">В этом месяце поступлений нет.</p>`}</div></div>
+  <div class="card"><div class="h"><h2>Ждёт вторых частей</h2><span>${rub(w.sum)}</span></div><div class="list">${w.deals.map(d=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span class="who" data-act="open" data-id="${esc(d.leadId)}">${esc(d.who)}<small>${esc(d.title)} · ${d.status==="delivered"?"сдан":"в работе"}</small></span><b class="mono">${rub(d.sum)}</b></div>`).join("")||`<p class="empty">Никто не должен.</p>`}</div></div></section>`;
+}
+/* ---------- аналитика ---------- */
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const pctS=(a,b)=>{if(!b)return "—";const p=a/b*100;return (p>0&&p<1?p.toFixed(1).replace(".",","):Math.round(p))+"%"};
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const dayWord=n=>n===0?"в тот же день":n<1?"в тот же день":`за ${String(Math.round(n*10)/10).replace(".",",")} ${plural(Math.round(n),"день","дня","дней")}`;
+function shortRub(n){n=Math.round(n||0);if(n>=1e6)return (Math.round(n/1e5)/10).toLocaleString("ru-RU")+" млн";if(n>=1e4)return Math.round(n/1e3)+" тыс";if(n>=1e3)return (Math.round(n/100)/10).toLocaleString("ru-RU")+" тыс";return String(n)}
+function perRange(){const t=today();return ui.per==="7"?{from:CRM.addDays(t,-6),to:t}:ui.per==="30"?{from:CRM.addDays(t,-29),to:t}:{}}
+function barRow(r,max,sub){
+  const w=r.wrote/max*100, a=r.interest/max*100, rep=Math.max(0,r.replied-r.interest)/max*100, z=Math.max(0,w-a-rep);
+  return `<div class="br${r.enough?"":" dim"}"><span class="nm">${esc(r.title||r.key)}<small>${sub||""}</small></span>
+    <span class="sb" role="img" aria-label="${esc(r.title||r.key)}: написал ${r.wrote}, ответили ${r.replied}, интерес ${r.interest}"><i class="a" style="width:${a}%"></i><i class="w" style="width:${rep}%"></i><i class="z" style="width:${z}%"></i></span>
+    <span class="val"><b>${pctS(r.interest,r.wrote)}</b> интерес<br>ответили ${pctS(r.replied,r.wrote)}</span></div>`;
+}
+const LEG=`<div class="lg"><span><i style="background:var(--accent)"></i>дошли до диалога</span><span><i style="background:var(--warm)"></i>ответили, но без интереса</span><span><i style="background:color-mix(in srgb,var(--muted) 28%,transparent)"></i>молчат</span></div>`;
+function activityCard(){
+  const t=today(), from=CRM.addDays(t,-29), A=CRM.activityRange(all,from,t);
+  const F=fund(), norm=CRM.fundPlan(F).perDay.msgLo||0;
+  const max=Math.max(norm*1.15,...A.map(x=>x.msg),1);
+  const tot=A.reduce((s,x)=>s+x.msg,0), rep=A.reduce((s,x)=>s+x.rep,0);
+  const work=A.filter(x=>x.msg>0), best=A.reduce((b,x)=>x.msg>b.msg?x:b,A[0]);
+  let streak=0;for(let i=A.length-1;i>=0;i--){if(A[i].msg>0)streak++;else if(i===A.length-1)continue;else break}
+  const dow=d=>new Date(d+"T12:00:00").getDay();
+  const cols=A.map(x=>{const we=[0,6].includes(dow(x.d));return `<div class="dc${we?" we":""}${x.msg?"":" zero"}${x.d===t?" today":""}" title="${CRM.ddmm(x.d)} ${DOW[dow(x.d)]}: сообщений ${x.msg}, ответов ${x.rep}"><i class="m" style="height:${x.msg/max*100}%"></i>${x.rep?`<i class="r" style="height:${x.rep/max*100}%"></i>`:""}</div>`}).join("");
+  const labs=A.map((x,i)=>`<span>${i%5===0||x.d===t?CRM.ddmm(x.d).slice(0,2):""}</span>`).join("");
+  return `<div class="card"><div class="h"><h2>Активность · 30 дней</h2><span>${tot} сообщ. · ${rep} ответов</span></div>
+    <div class="days">${cols}${norm?`<div class="goal" style="bottom:${norm/max*100}%"><span>норма ${norm}</span></div>`:""}</div><div class="dlab">${labs}</div>
+    <div class="lg"><span><i style="background:var(--accent)"></i>мои сообщения</span><span><i style="background:var(--warm)"></i>ответы</span></div>
+    <div class="mini"><div><b>${work.length?Math.round(tot/work.length):0}</b><span>в рабочий день</span></div><div><b>${best.msg}</b><span>рекорд · ${CRM.ddmm(best.d)}</span></div><div><b>${streak}</b><span>${plural(streak,"день","дня","дней")} подряд</span></div><div><b>${30-work.length}</b><span>без сообщений</span></div></div></div>`;
+}
+function viewStats(){
+  const a=CRM.analytics(all,perRange()), T=a.total;
+  const seg=`<span class="seg" role="group" aria-label="Период">${[["7","7 дней"],["30","30 дней"],["all","Всё время"]].map(([k,t])=>`<button data-act="per" data-p="${k}" aria-pressed="${ui.per===k}">${t}</button>`).join("")}</span>`;
+  const perTxt=ui.per==="all"?"за всё время":`за ${ui.per} дней`;
+  const chMax=Math.max(1,...a.channels.map(c=>c.wrote));
+  const ins=[];
+  if(a.insight){const I=a.insight;ins.push(`<p class="big"><b>${esc(I.best)}</b> дают диалог ${I.x&&I.x>=1.5?`в <b>${String(Math.round(I.x*10)/10).replace(".",",")}</b> раза чаще`:"чаще"}, чем ${esc(I.worst)}: ${pctS(I.bestRate,1)} против <span class="bad">${pctS(I.worstRate,1)}</span>.</p>`)}
+  else ins.push(`<p class="big">Написал ${T.wrote} ${plural(T.wrote,"человеку","людям","людям")} ${perTxt}: ответили ${pctS(T.replied,T.wrote)}, до диалога дошли ${pctS(T.interest,T.wrote)}.</p>`);
+  const ra=a.replyAfter, rTot=ra.first+ra.later;
+  if(rTot>=5)ins.push(`<p>${ra.later>ra.first?`<b>${pct(ra.later,rTot)}%</b> ответов приходят после напоминания, не после первого сообщения. Не бросай людей после первого касания.`:`<b>${pct(ra.first,rTot)}%</b> ответов приходят на первое сообщение. Решает первый текст.`}</p>`);
+  const dead=a.channels.filter(c=>c.wrote>=20&&c.interest/c.wrote<0.02);
+  if(dead.length)ins.push(`<p>${dead.map(c=>`<span class="bad">${esc(c.title)}</span>`).join(", ")}: ${dead.length>1?"написал":"написал"} ${dead.reduce((s,c)=>s+c.wrote,0)} людям, диалог меньше чем в 2% случаев. Время лучше отдать другим каналам.</p>`);
+  if(a.speed.reply!=null)ins.push(`<p>Отвечают обычно <b>${dayWord(a.speed.reply)}</b> после первого сообщения${a.speed.pay!=null?`, до оплаты в среднем <b>${a.speed.pay<1?"меньше дня":dayWord(a.speed.pay).replace("за ","")}</b>`:""}.</p>`);
+  const vars=a.variants.filter(v=>v.enough), vMax=Math.max(1,...vars.map(v=>v.wrote)), rest=a.variants.filter(v=>!v.enough);
+  const nis=a.niches.filter(n=>n.enough).slice(0,10), nMax=Math.max(1,...nis.map(n=>n.wrote));
+  return header("Аналитика",seg)+
+  `<section class="kpis">
+    <div class="card kpi"><div class="lab">Написал ${perTxt}</div><div class="v">${T.wrote}</div><div class="s">${plural(T.wrote,"человек","человека","человек")}, с первым сообщением в этот период</div></div>
+    <div class="card kpi"><div class="lab">Ответили</div><div class="v">${pctS(T.replied,T.wrote)} <small>${T.replied}</small></div><div class="s">с отказами вроде «не нужно»</div><div class="prog"><i style="width:${pct(T.replied,T.wrote)}%"></i></div></div>
+    <div class="card kpi"><div class="lab">Дошли до диалога</div><div class="v">${pctS(T.interest,T.wrote)} <small>${T.interest}</small></div><div class="s">договоров <b>${T.deal}</b></div><div class="prog"><i style="width:${Math.min(100,pct(T.interest,T.wrote)*5)}%"></i></div></div>
+    <div class="card kpi"><div class="lab">Оплатили</div><div class="v">${T.paid} <small>${pctS(T.paid,T.wrote)}</small></div><div class="s">пришло <b>${rub(T.money)}</b></div></div>
+  </section>
+  <section class="card insight"><h2>Главное ${perTxt}</h2>${ins.join("")}</section>
+  <section class="grid">
+    <div class="card"><div class="h"><h2>Каналы: где отвечают</h2><span>по диалогам</span></div>
+      <div class="bars">${a.channels.map(c=>barRow(c,chMax,`${c.wrote} написал${c.paid?` · <span style="color:var(--accent)">${c.paid} оплат</span>`:""}`)).join("")||`<p class="empty">Пока некому было писать в этот период.</p>`}</div>${LEG}
+      <p class="note" style="margin-top:8px">Длина полосы: сколько людям написал. Бледные строки: меньше 10 человек, выводы рано.</p></div>
+    ${activityCard()}
+  </section>
+  <section class="grid">
+    <div class="card"><div class="h"><h2>Первое сообщение: какой текст работает</h2><span>от 5 отправок</span></div>
+      <div class="bars">${vars.map(v=>barRow({...v,title:v.key},vMax,`${v.wrote} отправок`)).join("")||`<p class="empty">Пока мало данных. Указывай вариант текста (A, B, v3-П…), когда отмечаешь «Написал».</p>`}</div>
+      ${rest.length?`<p class="note" style="margin-top:12px">Ещё ${rest.length} ${plural(rest.length,"вариант","варианта","вариантов")} отправлены меньше 5 раз: ${rest.slice(0,6).map(v=>esc(v.key)).join(", ")}${rest.length>6?"…":""}.</p>`:""}</div>
+    <div class="card"><div class="h"><h2>Когда отвечают</h2><span>${rTot} ${plural(rTot,"ответ","ответа","ответов")} с датой</span></div>
+      ${rTot?`<div class="split"><i style="width:${pct(ra.first,rTot)}%;background:var(--accent)">${pct(ra.first,rTot)}%</i><i style="width:${pct(ra.later,rTot)}%;background:var(--violet)">${pct(ra.later,rTot)}%</i></div>
+      <div class="lg" style="margin-top:0"><span><i style="background:var(--accent)"></i>на первое сообщение · ${ra.first}</span><span><i style="background:var(--violet)"></i>после напоминания · ${ra.later}</span></div>`:`<p class="empty">Пока нет ответов с датой.</p>`}
+      <div class="mini" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${a.speed.reply==null?"—":a.speed.reply<1?"0 дн.":String(Math.round(a.speed.reply*10)/10).replace(".",",")+" дн."}</b><span>от сообщения до ответа</span></div><div><b>${a.speed.pay==null?"—":String(Math.round(a.speed.pay*10)/10).replace(".",",")+" дн."}</b><span>от сообщения до оплаты</span></div></div>
+      <p class="note" style="margin-top:10px">Медиана: половина клиентов быстрее, половина медленнее.</p></div>
+  </section>
+  <section class="card"><div class="h"><h2>Ниши</h2><span>от 8 человек</span></div>
+    <div class="bars">${nis.map(n=>barRow({...n,title:n.key},nMax,`${n.wrote} написал${n.paid?` · <span style="color:var(--accent)">${n.paid} оплат</span>`:""}`)).join("")||`<p class="empty">Пока мало данных по нишам.</p>`}</div>${LEG}</section>`;
+}
+function viewFund(){
+  const F=fund(), P=CRM.fundPlan(F), S=CRM.fundSaved(F), m=ym(), T=today();
+  const items=CRM.fundBought(F,S.goal);
+  const act=CRM.activity(all,m), td=act.days[T]||{msg:0,rep:0};
+  const nc=CRM.newClients(all,m).length, paidM=CRM.moneyMonth(all,m).total, savedM=CRM.fundSaved(F,m);
+  const toSave=Math.max(0,Math.round(paidM*P.share-(savedM.cush+savedM.goal)));
+  const cushPct=Math.min(100,S.cush/(P.cushion||1)*100), goalPct=Math.min(100,S.goal/(P.goal||1)*100);
+  const rows=P.rows.map(r=>{const a=CRM.activity(all,r.ym),c=CRM.newClients(all,r.ym).length,mm=CRM.moneyMonth(all,r.ym).total,past=r.ym<=m;
+    return `<tr${r.ym===m?' style="background:var(--accent-soft)"':""}><td>${esc(monthName(r.ym))}</td><td class="mono">${P.cpm}</td><td class="mono">${past?`<b style="color:${c>=P.cpm?"var(--accent)":"inherit"}">${c}</b>`:"·"}</td><td class="mono">${past?rub(mm):"·"}</td><td class="mono">${past?a.msg+" / "+a.rep:"·"}</td><td class="mono">${rub(r.cush)}</td><td class="mono">${rub(r.goal)}</td><td style="color:var(--accent);font-weight:600">${esc(r.buys.join(", "))}</td></tr>`}).join("");
+  const saves=F.saves.map((s,i)=>[s,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)||(b[0].ts||0)-(a[0].ts||0));
+  const st=ui.fundSet;
+  return header("Фонд",`<button class="btn o" data-act="fundsetopen">${st?"Скрыть настройки":"Настройки фонда"}</button>`)+
+  `<section class="kpis">
+    <div class="card kpi"><div class="lab">Подушка</div><div class="v">${rub(S.cush).replace(" ₽","")} <small>/ ${rub(P.cushion)}</small></div><div class="s">${F.cushM} мес. расходов по ${rub(F.life)}</div><div class="prog"><i style="width:${cushPct}%"></i></div></div>
+    <div class="card kpi"><div class="lab">Цель</div><div class="v">${rub(S.goal).replace(" ₽","")} <small>/ ${rub(P.goal)}</small></div><div class="s">${items.map(i=>`${i.done?"<b>":""}${esc(i.title)}${i.done?" ✓</b>":""}`).join(" · ")}</div><div class="prog"><i style="width:${goalPct}%"></i></div></div>
+    <div class="card kpi"><div class="lab">Клиентов · ${monthName(m).split(" ")[0]}</div><div class="v">${nc} <small>/ ${P.cpm}</small></div><div class="s">первая оплата в этом месяце · пришло <b>${rub(paidM)}</b></div><div class="prog"><i style="width:${Math.min(100,nc/(P.cpm||1)*100)}%"></i></div></div>
+    <div class="card kpi"><div class="lab">Сегодня</div><div class="v">${td.msg} <small>/ ${P.perDay.msgLo} сообщ.</small></div><div class="s">ответов <b>${td.rep}</b> · норма ${P.perDay.msgLo}–${P.perDay.msgHi} в день</div><div class="prog"><i style="width:${Math.min(100,td.msg/(P.perDay.msgLo||1)*100)}%"></i></div></div>
+  </section>
+  ${st?fundSettings(F):""}
+  <section class="grid">
+    <div class="card"><div class="h"><h2>Отложить</h2><span>с оплат откладывай ${Math.round(P.share*100)}%</span></div>
+      <p class="note" style="margin-bottom:10px">${toSave?`В этом месяце пришло ${rub(paidM)}, по плану отложить ещё <b>${rub(toSave)}</b>: ${S.cush<P.cushion?"в подушку, пока она не наберётся":"на цель"}.`:paidM?"За этот месяц всё отложено по плану.":"Оплат в этом месяце пока нет. Когда придут, здесь появится, сколько отложить."}</p>
+      <div class="f2"><label class="f">Дата<input id="fsD" type="date" value="${T}"></label><label class="f">Заметка<input id="fsT" placeholder="с оплаты клиента"></label>
+      <label class="f">В подушку, ₽<input id="fsC" type="number" inputmode="numeric" value="${toSave&&S.cush<P.cushion?Math.min(toSave,P.cushion-S.cush):""}"></label>
+      <label class="f">На цель, ₽<input id="fsG" type="number" inputmode="numeric" value="${toSave&&S.cush>=P.cushion?toSave:""}"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn" data-act="fundsave">Записать</button></div>
+      <div class="h" style="margin-top:16px"><h2>Журнал накоплений</h2><span>${F.saves.length}</span></div>
+      <div class="list">${saves.map(([s,i])=>`<div class="it" style="grid-template-columns:52px minmax(0,1fr) auto"><span class="mono">${CRM.ddmm(s.d)}</span><span class="who" style="cursor:default">${s.cush?"подушка "+rub(s.cush):""}${s.cush&&s.goal?" · ":""}${s.goal?"цель "+rub(s.goal):""}<small>${esc(s.t)}</small></span><button class="btn sm g" data-act="funddel" data-i="${i}">Удалить</button></div>`).join("")||`<p class="empty">Пока ничего не отложено. Запиши первую сумму выше.</p>`}</div></div>
+    <div class="card"><div class="h"><h2>Сколько клиентов нужно</h2><span>чек ${rub(F.check)}, налог ${F.tax}%</span></div>
+      <div class="kv"><span>На жизнь</span><b>${P.split.life.toFixed(1)}</b><span>На подушку</span><b>${P.split.cush.toFixed(1)}</b><span>На цель</span><b>${P.split.goal.toFixed(1)}</b>${F.supp?`<span>Сопровождение</span><b>−${P.split.supp.toFixed(1)}</b>`:""}<span>Итого в месяц</span><b>${P.cpm}</b>
+      <span>Сообщений в день</span><b>${P.perDay.msgLo}–${P.perDay.msgHi}</b><span>Ответов в день</span><b>${Math.round(P.perDay.msgLo*8/50)}–${Math.round(P.perDay.msgHi*15/50)}</b></div>
+      <p class="note" style="margin-top:10px">Ориентир: из 50 сообщений отвечают 8–15, платят 1–2. Рабочих дней в месяце 22. Сообщения и ответы считаются сами из журналов клиентов: нажимай «Написал» и «Ответил» в карточках.</p>
+      ${P.cpm>=12?`<p class="warn" style="margin-top:10px">${P.cpm} новых клиентов в месяц это много для холодного поиска. Подними средний чек или добавь сопровождение в настройках фонда.</p>`:""}</div>
+  </section>
+  <section class="card"><div class="h"><h2>План по месяцам</h2><span>после расходов остаётся ${rub(Math.max(0,P.surplus))} в месяц</span></div>
+    <div class="tablebox"><table style="min-width:760px"><thead><tr><th>Месяц</th><th>Клиентов план</th><th>Факт</th><th>Пришло</th><th>Сообщ. / ответов</th><th>Подушка план</th><th>Цель план</th><th>Покупка</th></tr></thead><tbody style="cursor:default">${rows}</tbody></table></div></section>`;
+}
+function fundSettings(F){
+  return `<section class="card" style="display:grid;gap:12px"><div class="h" style="margin:0"><h2>Настройки фонда</h2></div>
+    <div class="f2" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+      <label class="f">Расходы в месяц, ₽<input id="fLife" type="number" inputmode="numeric" value="${F.life}"></label>
+      <label class="f">Подушка, месяцев<select id="fCush">${[1,2,3,4,5,6].map(n=>`<option${n===F.cushM?" selected":""}>${n}</option>`).join("")}</select></label>
+      <label class="f">Средний чек, ₽<input id="fCheck" type="number" inputmode="numeric" value="${F.check}"></label>
+      <label class="f">Налог, %<input id="fTax" type="number" inputmode="numeric" value="${F.tax}"></label>
+      <label class="f">Срок, месяцев<input id="fMonths" type="number" inputmode="numeric" value="${F.months}"></label>
+      <label class="f">Первый месяц<input id="fStart" type="month" value="${esc(F.start)}"></label>
+      <label class="f">Сопровождение в месяц, ₽<input id="fSupp" type="number" inputmode="numeric" value="${F.supp}"></label>
+      <label class="f">Вариант<select id="fVar"><option value="B"${F.variant==="B"?" selected":""}>Б: 2 × iPhone 17 + PS5</option><option value="A"${F.variant==="A"?" selected":""}>А: 2 × iPhone 17 Pro + PS5</option><option value="custom"${F.variant==="custom"?" selected":""}>Свой</option></select></label>
+      ${F.items.map((it,i)=>`<label class="f">Покупка ${i+1}<input id="fIt${i}" value="${esc(it.title)}"></label><label class="f">Цена ${i+1}, ₽<input id="fPr${i}" type="number" inputmode="numeric" value="${it.price}"></label>`).join("")}
+    </div>
+    <div class="row"><button class="btn" data-act="fundset">Сохранить</button><span class="note">Цены ноябрь 2026, Нячанг: iPhone 17 около 22 млн донгов, 17 Pro 256 ГБ около 30 млн, PS5 Slim около 16,8 млн.</span></div></section>`;
+}
+function viewSettings(){
+  const r=rules();
+  return header("Настройки")+`<section class="card" style="display:grid;gap:14px;max-width:720px">
+    <div class="f2"><label class="f">Цель месяца, ₽<input id="sGoal" type="number" inputmode="numeric" value="${goal()}"></label></div>
+    <p class="note">Накопления на iPhone и PS5 теперь в разделе «Фонд».</p>
+    <h2>Правила касаний, дней</h2>
+    <div class="f2"><label class="f">Холодные (ВК и др.): напоминание Н1 через<input id="rRemind" type="number" value="${Number(r.default.remind)||0}"></label>
+    <label class="f">…закрыть после Н1 через<input id="rClose" type="number" value="${Number(r.default.close)||0}"></label>
+    <label class="f">Telegram-заказ: проверить ответ через<input id="rCheck" type="number" value="${Number(r.tgbot.check)||0}"></label>
+    <label class="f">В диалоге: напомнить через<input id="rTalk" type="number" value="${Number(r.talk)||0}"></label>
+    <label class="f">Отложен: вернуться через<input id="rLater" type="number" value="${Number(r.later)||0}"></label>
+    <label class="f">После демо: дожим через<input id="rDemo" type="number" value="${Number(r.demoGap)||0}"></label></div>
+    <div class="row"><button class="btn" data-act="savesettings">Сохранить</button></div>
+    <p class="note">Калькулятор цен: версия ${esc(CALC_VERSION)} из скилла kirill-prais. Если калькулятор поменялся, страницу пересобирает Claude.</p></section>`;
+}
+
+/* ---------- калькулятор ---------- */
+let calcState={platform:"salebot",pkg:"sales",opts:{},urgent:false,caseDeal:true,support:"none",deduct:false};
+function calcForm(){
+  const cat=CALC.catalog(); let r=null,err="";
+  try{r=CALC.run(calcState)}catch(e){err=e.message}
+  return `<div class="f2"><label class="f">Платформа<select id="cPlat">${cat.platforms.map(p=>`<option value="${p.id}"${p.id===calcState.platform?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+    <label class="f">Пакет<select id="cPkg">${cat.packages.map(p=>`<option value="${p.id}"${p.id===calcState.pkg?" selected":""}>${esc(p.name)}${p.price?" · от "+rub(p.price):""}</option>`).join("")}</select></label></div>
+    <div class="opts">${cat.options.map(o=>{const on=o.id in calcState.opts;return `<label><input type="checkbox" id="co-${o.id}" data-opt="${o.id}"${on?" checked":""}>${esc(o.name)}${o.count?` <input type="number" min="1" max="${o.maxCount}" id="cn-${o.id}" data-cnt="${o.id}" value="${calcState.opts[o.id]||1}" aria-label="Количество">`:""}</label>`}).join("")}</div>
+    <div class="row"><label><input type="checkbox" id="cUrg"${calcState.urgent?" checked":""}> Срочно (+30%)</label><label><input type="checkbox" id="cCase"${calcState.caseDeal?" checked":""}> Скидка за кейс</label><label><input type="checkbox" id="cDed"${calcState.deduct?" checked":""}> Зачесть аудит</label>
+    <select id="cSup" aria-label="Сопровождение"><option value="none">Без сопровождения</option><option value="base"${calcState.support==="base"?" selected":""}>Сопровождение Базовый</option><option value="std"${calcState.support==="std"?" selected":""}>Стандарт</option><option value="ext"${calcState.support==="ext"?" selected":""}>Расширенный</option></select></div>
+    ${err?`<p class="warn">${esc(err)}</p>`:`<div class="box"><div class="row"><span class="res">от ${rub(r.total)}${r.totalMax>r.total?" до "+rub(r.totalMax):""}</span><span class="note">предоплата ${rub(r.prepay)} · срок ${esc(r.days)} раб. дн.${r.discount?" · скидка "+rub(r.discount):""}</span></div>
+      ${r.notes.length?`<p class="note">${r.notes.map(esc).join("; ")}</p>`:""}
+      <label class="f">Текст для клиента<textarea id="cText" rows="8" readonly>${esc(r.text)}</textarea></label></div>`}`;
+}
+function viewCalc(){return header("Калькулятор")+`<section class="card" style="display:grid;gap:12px;max-width:820px">${calcForm()}<p class="note">Для записи суммы в проект откройте калькулятор из карточки клиента.</p></section>`}
+
+/* ---------- карточка ---------- */
+function dealBlock(l,d){
+  const order=["contract","prepaid","delivered","paid"], idx=order.indexOf(d.status);
+  const rest=CRM.num(d.sum)-CRM.num(d.prepay);
+  let btn="";
+  if(d.status==="offer")btn=`<button class="btn sm" data-act="deal" data-op="contract" data-deal="${esc(d.id)}">Согласовали</button>`;
+  if(["offer","contract"].includes(d.status))btn+=`<button class="btn sm" data-act="dealask" data-op="prepay" data-deal="${esc(d.id)}">Предоплата пришла</button>`;
+  if(["prepaid","contract"].includes(d.status))btn+=`<button class="btn sm o" data-act="deal" data-op="deliver" data-deal="${esc(d.id)}">Сдано</button>`;
+  if(["prepaid","delivered","contract","offer"].includes(d.status)&&!d.restAt)btn+=`<button class="btn sm o" data-act="dealask" data-op="rest" data-deal="${esc(d.id)}">${CRM.num(d.prepay)?"Остаток пришёл":"Оплата пришла"}</button>`;
+  if(d.status!=="cancelled"&&d.status!=="paid")btn+=`<button class="btn sm g" data-act="deal" data-op="cancel" data-deal="${esc(d.id)}">Отменить</button>`;
+  const ask=open&&open.ask&&open.ask.deal===d.id?open.ask:null;
+  return `<div class="deal"><div class="row" style="justify-content:space-between"><b>${esc(d.title)}</b><span class="mono">${rub(d.sum)} · ${esc(Object.fromEntries(CRM.DEAL_STATUSES)[d.status]||d.status)}</span></div>
+    <div class="steps">${order.map((_,i)=>`<i class="${i<=idx?"on":""}"></i>`).join("")}</div>
+    <div class="kv"><span>Предоплата</span><b>${d.prepayAt?rub(d.prepay)+" · "+CRM.ddmm(d.prepayAt):"—"}</b><span>Остаток</span><b>${d.restAt?rub(d.rest)+" · "+CRM.ddmm(d.restAt):rest>0?rub(rest)+" ждём":"—"}</b>${d.deliveredAt?`<span>Сдано</span><b>${CRM.ddmm(d.deliveredAt)}</b>`:""}${d.calc?`<span>Смета</span><b>${esc(d.calc.pkg||"")} · ${rub(d.calc.total)}</b>`:""}</div>
+    ${ask?`<div class="row"><label class="f" style="flex:1">Сумма, ₽<input id="askSum" type="number" inputmode="numeric" value="${ask.sum}"></label><button class="btn sm" data-act="dealok" data-op="${ask.op}" data-deal="${esc(d.id)}">Записать</button><button class="btn sm g" data-act="dealno">Отмена</button></div>`:`<div class="row">${btn}</div>`}</div>`;
+}
+function histRow(e,i){
+  const ic=e.k==="touch"?"→":e.k==="reply"?"←":e.k==="draft"?"✎":e.k==="money"?"₽":e.k==="note"?"•":"⇄";
+  const cls=e.k==="draft"?"dr":e.k==="reply"?"in":e.k==="money"?"m":e.k==="status"?"s":"";
+  return `<div><span class="d">${CRM.ddmm(e.d)}</span><span>${ic}</span><span class="${cls}">${e.variant?`<b>${esc(e.variant)}</b> `:""}${esc(e.t)}${e.draft?` <button class="btn sm" data-act="send" data-id="${esc(open.id)}" data-i="${i}">Отправил</button> <button class="btn sm g" data-act="dropdraft" data-i="${i}">Удалить</button>`:""}</span></div>`;
+}
+function fieldsForm(l){
+  const st=(CRM.ST[l.status]||!l.status?"":`<option value="${esc(l.status)}" selected>${esc(l.status)}</option>`)+CRM.STATUSES.map(([k,v])=>`<option value="${k}"${k===l.status?" selected":""}>${v}</option>`).join("");
+  const srcs=[...SOURCES];if(l.source&&!SRC[l.source])srcs.push([l.source,l.source]);
+  const niches=[...new Set([...DEFAULT_NICHES,...(config.niches||[]),...leads().map(x=>x.niche).filter(Boolean)])];
+  const ref=l.ref||{};
+  return `<div class="f2">
+    <label class="f">Имя<input id="eName" value="${esc(l.name)}"></label>
+    <label class="f">Статус<select id="eStatus">${st}</select></label>
+    <label class="f">Контакт (@ник, ссылка, id)<input id="eContact" value="${esc(l.contact)}"></label>
+    <label class="f">Также известен как (через запятую)<input id="eAliases" value="${esc((l.aliases||[]).join(", "))}"></label>
+    <label class="f">Источник<select id="eSource">${srcs.map(([k,v])=>`<option value="${esc(k)}"${k===l.source?" selected":""}>${esc(v)}</option>`).join("")}</select></label>
+    <label class="f">Ниша<select id="eNiche"><option value="">Без ниши</option>${niches.map(n=>`<option${n===l.niche?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+    <label class="f">Лид<select id="eTemp"><option value="">Не оценён</option>${TEMPS.map(([k,v])=>`<option value="${k}"${k===l.temp?" selected":""}>${v}</option>`).join("")}</select></label>
+    <label class="f">Следующее касание<input id="eNext" type="date" value="${esc(l.nextTouch||"")}"></label>
+    <label class="f">Продукт / ссылка<input id="eProduct" value="${esc(l.product)}"></label>
+    <label class="f">Номер клиента<input id="eNo" placeholder="К004" value="${esc(l.clientNo)}"></label>
+    <label class="f">Папка на Драйве<input id="eFolder" value="${esc(l.folderUrl)}"></label>
+    <label class="f">ID в Salebot (проект ${SALEBOT_PROJECT})<input id="eSb" value="${esc(l.salebotId)}"></label>
+    <label class="f">Реф-ссылка<select id="eRef"><option value="">—</option><option value="salebot"${ref.service==="salebot"?" selected":""}>Salebot</option><option value="bothelp"${ref.service==="bothelp"?" selected":""}>BotHelp</option></select></label>
+    <label class="f">Зарегался по реф-ссылке<select id="eRefOk"><option value="">нет</option><option value="1"${ref.registered?" selected":""}>да</option></select></label>
+  </div>
+  <label class="f">Боль<textarea id="ePain">${esc(l.pain)}</textarea></label>
+  <label class="f">Причина статуса (вариант A/B/C, Н1, цитата отказа)<input id="eReason" value="${esc(l.reason)}"></label>`;
+}
+function readFields(){
+  const v=id=>$(id)?$(id).value.trim():undefined;
+  const aliases=(v("eAliases")||"").split(",").map(s=>s.trim()).filter(Boolean);
+  return {name:v("eName"),status:v("eStatus"),contact:v("eContact"),aliases,source:v("eSource"),niche:v("eNiche"),temp:v("eTemp"),nextTouch:v("eNext")||null,
+    product:v("eProduct"),clientNo:v("eNo"),folderUrl:v("eFolder"),salebotId:v("eSb"),ref:{service:v("eRef")||"",registered:v("eRefOk")==="1"},pain:v("ePain"),reason:v("eReason")};
+}
+function drawer(l){
+  const w=writeUrl(l), sb=salebotUrl(l), fold=href(l.folderUrl);
+  const deals=(l.deals||[]);
+  const ltasks=tasks.filter(t=>t.leadId===l.id&&!t.done);
+  const hist=(l.history||[]).map((e,i)=>[e,i]).reverse();
+  const dups=CRM.findDupes(all,{product:l.product,contact:l.contact},l.id);
+  return `<div class="drawer" role="dialog" aria-label="${esc(l.name)}">
+    <div class="dh"><h1>${esc(l.name)}</h1><span class="pill p-${esc(l.status)}">${esc(CRM.ST[l.status]||l.status)}</span><button class="btn sm g" data-act="close-layer" aria-label="Закрыть">✕</button></div>
+    <div class="row">${w?`<a class="btn sm o" href="${esc(w)}" target="_blank" rel="noopener">Написать</a>`:`<span class="note">Контакта для ссылки нет</span>`}${sb?`<a class="btn sm o" href="${esc(sb)}" target="_blank" rel="noopener">Диалог в Salebot</a>`:""}${fold?`<a class="btn sm g" href="${esc(fold)}" target="_blank" rel="noopener">Папка ${esc(l.clientNo||"")}</a>`:""}
+      <span class="note">${esc(srcName(l.source))}${l.niche?" · "+esc(l.niche):""}${l.clientNo?" · "+esc(l.clientNo):""}</span></div>
+    ${dups.length?`<p class="warn">Похоже на дубль: ${dups.slice(0,3).map(d=>esc(d.name)+" ("+esc(CRM.ST[d.status]||d.status)+(d.deleted?", в корзине":"")+")").join("; ")}</p>`:""}
+    ${l.deleted?`<p class="warn">Запись в корзине. <button class="btn sm" data-act="restore">Вернуть</button></p>`:""}
+    <div class="cols">
+      <div style="display:grid;gap:12px;align-content:start">
+        <div class="agreed"><span class="lbl">Договорились</span><textarea id="eAgreed" placeholder="Цена, срок, что обещал">${esc(l.agreed)}</textarea><div class="row"><button class="btn sm" data-act="saveagreed">Сохранить</button></div></div>
+        <div class="h" style="margin:0"><h2>Проекты</h2><span><button class="btn sm g" data-act="calcfor">Посчитать</button> <button class="btn sm o" data-act="adddeal">+ Проект</button></span></div>
+        ${open.newDeal?`<div class="box"><div class="f2"><label class="f">Что делаем<input id="ndTitle" value="${esc(open.newDeal.title||"")}"></label><label class="f">Сумма, ₽<input id="ndSum" type="number" inputmode="numeric" value="${open.newDeal.sum||""}"></label>
+          <label class="f">Этап<select id="ndSt"><option value="offer">Предложил цену</option><option value="contract">Согласовали, договор</option></select></label></div>
+          <div class="row"><button class="btn sm" data-act="savedeal">Добавить проект</button><button class="btn sm g" data-act="canceldeal">Отмена</button></div></div>`:""}
+        ${deals.map(d=>dealBlock(l,d)).join("")||(open.newDeal?"":`<p class="empty">Проектов нет. Когда назовёте цену, добавьте проект: деньги будут считаться сами.</p>`)}
+        <div class="h" style="margin:0"><h2>Задачи</h2><button class="btn sm o" data-act="newtask" data-id="${esc(l.id)}">+ Задача</button></div>
+        ${ltasks.map(taskCard).join("")||`<p class="empty">Задач нет.</p>`}
+      </div>
+      <div style="display:grid;gap:12px;align-content:start">
+        <div class="h" style="margin:0"><h2>Журнал</h2><span>моих ${l.touches||0}</span></div>
+        <div class="box"><textarea id="hText" placeholder="Что написал или что ответили"></textarea>
+          <div class="row"><select id="hVar" aria-label="Вариант"><option value="">Вариант</option><option>A</option><option>B</option><option>C</option><option>Н1</option><option>Н2</option></select>
+          <button class="btn sm" data-act="h-touch">Я написал</button><button class="btn sm o" data-act="h-reply">Ответил(а)</button><button class="btn sm g" data-act="h-draft">Черновик</button><button class="btn sm g" data-act="h-note">Заметка</button></div></div>
+        <div class="hist">${hist.map(([e,i])=>histRow(e,i)).join("")||`<p class="empty">Пока пусто.</p>`}</div>
+      </div>
+    </div>
+    <div class="h" style="margin:0"><h2>Заметки</h2></div>
+    ${l.notes?`<div class="notes">${esc(l.notes)}</div>`:`<p class="empty">Заметок нет.</p>`}
+    <details id="dFields"${open.details?" open":""}><summary class="note" style="cursor:pointer">Данные клиента</summary><div style="display:grid;gap:10px;margin-top:10px">${fieldsForm(l)}<div class="row"><button class="btn" data-act="savefields">Сохранить</button>
+      ${l.deleted?"":`<button class="btn sm g" data-act="trash">В корзину</button>`}${l.deleted?`<button class="btn sm d" data-act="purge">${open.purge?"Точно удалить навсегда?":"Удалить навсегда"}</button>`:""}</div></div></details>
+  </div>`;
+}
+function newForm(){
+  return `<div class="drawer" role="dialog" aria-label="Новый клиент"><div class="dh"><h1>Новый клиент</h1><button class="btn sm g" data-act="close-layer" aria-label="Закрыть">✕</button></div>
+    ${fieldsForm({status:"new",source:"vk",name:"",contact:""})}
+    <p class="warn" id="nDup" hidden></p><div class="row"><button class="btn" data-act="create">Добавить</button></div></div>`;
+}
+function taskForm(){
+  const t=open.task;
+  const L=leads().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"ru"));
+  return `<div class="modal" role="dialog" aria-label="Задача"><div class="dh"><h1 style="font-size:16px">${t.id?"Задача":"Новая задача"}</h1><button class="btn sm g" data-act="close-layer" aria-label="Закрыть">✕</button></div>
+    <label class="f">Что сделать<input id="tTitle" value="${esc(t.title||"")}" placeholder="Созвон, отправить договор…"></label>
+    <div class="f2"><label class="f">Вид<select id="tKind">${TASK_KINDS.map(([k,v])=>`<option value="${k}"${k===(t.kind||"todo")?" selected":""}>${v}</option>`).join("")}</select></label>
+    <label class="f">Клиент<select id="tLead"><option value="">Без клиента</option>${L.map(l=>`<option value="${esc(l.id)}"${l.id===t.leadId?" selected":""}>${esc(l.name.slice(0,60))}</option>`).join("")}</select></label>
+    <label class="f">Дата<input id="tDue" type="date" value="${esc(t.due||today())}"></label><label class="f">Время<input id="tTime" type="time" value="${esc(t.time||"")}"></label></div>
+    <div class="row"><button class="btn" data-act="savetask">Сохранить</button>${t.id?`<button class="btn sm d" data-act="deltask">Удалить</button>`:""}</div></div>`;
+}
+function calcModal(){
+  if(!byId(open.id)){open=null;return ""}
+  return `<div class="modal" role="dialog" aria-label="Калькулятор"><div class="dh"><h1 style="font-size:16px">Посчитать · ${esc(byId(open.id).name.slice(0,40))}</h1><button class="btn sm g" data-act="back" aria-label="Назад">✕</button></div>
+    ${calcForm()}<div class="row"><label class="f" style="flex:1">Название проекта<input id="cTitle" value="${esc(open.calcTitle||"")}" placeholder="Бот «Продажи»"></label><button class="btn" data-act="calc2deal">Записать в проект</button></div></div>`;
+}
+function renderLayer(){
+  const L=$("layer");
+  if(!open){L.innerHTML="";L.dataset.key="";return}
+  let inner="";
+  if(open.task)inner=taskForm();
+  else if(open.calc){inner=calcModal();if(!open){L.innerHTML="";return}}
+  else if(open.new)inner=newForm();
+  else{const l=byId(open.id);if(!l){open=null;L.innerHTML="";return}inner=drawer(l)}
+  const sc=L.querySelector(".drawer,.modal");const top=sc?sc.scrollTop:0;
+  const key=open.id||(open.task?"task":open.new?"new":"");
+  const keep={};if(L.dataset.key===key)L.querySelectorAll("input,textarea,select").forEach(el=>{if(el.id&&el.dataset.dirty)keep[el.id]=el.type==="checkbox"?el.checked:el.value});
+  L.dataset.key=key;
+  const fid=document.activeElement&&L.contains(document.activeElement)?document.activeElement.id:null;
+  L.innerHTML=`<div class="overlay" data-act="overlay">${inner}</div>`;
+  for(const[id,v]of Object.entries(keep)){const el=$(id);if(el){if(el.type==="checkbox")el.checked=v;else el.value=v;el.dataset.dirty="1"}}
+  const sc2=L.querySelector(".drawer,.modal");if(sc2)sc2.scrollTop=top;
+  if(fid&&$(fid))$(fid).focus();
+}
+
+/* ---------- действия ---------- */
+const R=()=>({date:today(),rules:rules()});
+async function act(a,b){
+  const id=b.dataset.id||(open&&open.id), l=id?byId(id):null;
+  switch(a){
+    case"open":if(id){open={id};renderLayer()}return;
+    case"overlay":return;
+    case"close-layer":open=null;renderLayer();return;
+    case"back":open={id:open.id};renderLayer();return;
+    case"new":open={new:true};renderLayer();setTimeout(()=>$("eName")&&$("eName").focus(),20);return;
+    case"tab":ui.tab=b.dataset.tab;ui.funnel=null;ui.q="";ui.view="clients";render();return;
+    case"funnel":ui.funnel=+b.dataset.i;ui.view="clients";render();return;
+    case"per":ui.per=b.dataset.p;render();return;
+    case"touch":if(l&&await patch(l.id,CRM.touchPatch(l,R())))toast("Касание отмечено");return;
+    case"reply":if(l&&await patch(l.id,CRM.replyPatch(l,{...R(),text:"Ответил(а)"})))toast("Отмечено: ответил");return;
+    case"close":if(l&&await patch(l.id,{...CRM.statusPatch(l,"lost",R()),reason:l.reason||(CRM.ruleFor(l)==="tgbot"?"заказ: не ответил на отклик":l.status==="talk"?"диалог затих, не ответил":"не ответил на сообщение и напоминание")}))toast("Закрыт");return;
+    case"send":{const L2=byId(b.dataset.id);if(!L2)return;const p=CRM.sendDraft(L2,{index:Number(b.dataset.i)},R());if(!p){toast("Черновик не найден: обновите страницу");return}if(await patch(L2.id,p))toast("Отправлено, касание записано");return}
+    case"dropdraft":{if(!l)return;const p=CRM.dropDraft(l,{index:Number(b.dataset.i)});if(!p){toast("Черновик не найден: обновите страницу");return}if(await patch(l.id,p))toast("Черновик удалён");return}
+    case"done":{const t=tasks.find(x=>x.id===b.dataset.task);if(t&&await saveTask({...t,done:true,doneAt:today()}))toast("Готово");return}
+    case"snooze":{const t=tasks.find(x=>x.id===b.dataset.task);if(t&&await saveTask({...t,due:CRM.addDays(today(),1)}))toast("Перенесено на завтра");return}
+    case"newtask":open={task:{leadId:b.dataset.id||"",kind:"todo",due:today()},from:open&&open.id};renderLayer();setTimeout(()=>$("tTitle")&&$("tTitle").focus(),20);return;
+    case"edittask":{const t=tasks.find(x=>x.id===b.dataset.task);if(t){open={task:{...t}};renderLayer()}return}
+    case"savetask":{const t={...open.task,title:$("tTitle").value.trim(),kind:$("tKind").value,leadId:$("tLead").value,due:$("tDue").value,time:$("tTime").value,done:false};
+      if(!t.title){toast("Впишите, что сделать");return}
+      if(await saveTask(t)){toast("Задача сохранена");open=open.from?{id:open.from}:null;renderLayer()}return}
+    case"deltask":await delTask(open.task.id);open=null;renderLayer();toast("Задача удалена");return;
+    case"saveagreed":if(l&&await patch(l.id,{agreed:$("eAgreed").value.trim()}))toast("Сохранено");return;
+    case"h-touch":case"h-reply":case"h-draft":case"h-note":{
+      const text=$("hText").value.trim(), variant=$("hVar").value;
+      if(!text&&a!=="h-touch"&&a!=="h-reply"){toast("Впишите текст");return}
+      let p;
+      if(a==="h-touch")p=CRM.touchPatch(l,{...R(),text:text||undefined,variant});
+      else if(a==="h-reply")p=CRM.replyPatch(l,{...R(),text});
+      else if(a==="h-draft")p=CRM.draftPatch(l,{date:today(),text,variant});
+      else p={notes:CRM.prependNote(l.notes,today(),text),history:CRM.mergeHistory(l,[{d:today(),k:"note",t:text,ts:Date.now()*1000}])};
+      if(await patch(l.id,p)){$("hText").value="";delete $("hText").dataset.dirty;toast("Записано")}return}
+    case"adddeal":open={...open,newDeal:{}};renderLayer();return;
+    case"canceldeal":open={id:open.id};renderLayer();return;
+    case"savedeal":{const title=$("ndTitle").value.trim(),sum=Number($("ndSum").value);if(!title||!(sum>0)){toast("Впишите название и сумму");return}
+      const d=CRM.newDeal({title,sum,status:$("ndSt").value,date:today()});
+      const p={deals:[...(l.deals||[]),d],history:CRM.mergeHistory(l,[{d:today(),k:"money",t:`Проект «${title}»: ${rub(sum)}`,ts:Date.now()*1000}])};
+      if(d.status==="contract"&&!["contract","prepaid","delivered","paid"].includes(l.status))Object.assign(p,CRM.statusPatch(l,"contract",R()),{deals:p.deals,history:CRM.mergeHistory({history:p.history},CRM.statusPatch(l,"contract",R()).history.slice(-1))});
+      if(await patch(l.id,p)){open={id:l.id};renderLayer();toast("Проект добавлен")}return}
+    case"deal":{const {patch:p,tasks:ts}=CRM.dealAction(l,b.dataset.deal,b.dataset.op,today());
+      if(await patch(l.id,p)){for(const t of ts)await saveTask(t);toast(b.dataset.op==="deliver"?"Сдано. Напомню про отзыв через 14 дней":"Записано")}return}
+    case"dealask":{const d=(l.deals||[]).find(x=>x.id===b.dataset.deal);const sum=b.dataset.op==="prepay"?Math.round(CRM.num(d.sum)/2):CRM.num(d.sum)-CRM.num(d.prepay);open={...open,ask:{deal:d.id,op:b.dataset.op,sum}};renderLayer();return}
+    case"dealno":open={id:open.id};renderLayer();return;
+    case"dealok":{const sum=Number($("askSum").value);if(!(sum>0)){toast("Впишите сумму");return}
+      const {patch:p}=CRM.dealAction(l,b.dataset.deal,b.dataset.op,today(),sum);
+      if(await patch(l.id,p)){open={id:l.id};renderLayer();toast(b.dataset.op==="prepay"?"Предоплата записана":"Оплата записана")}return}
+    case"calcfor":open={id:open.id,calc:true};renderLayer();return;
+    case"calc2deal":{const r=CALC.run(calcState),title=$("cTitle").value.trim()||r.pkg;
+      const d=CRM.newDeal({title,sum:r.total,status:"offer",date:today(),calc:{platform:calcState.platform,pkg:r.pkg,opts:calcState.opts,urgent:calcState.urgent,total:r.total,prepay:r.prepay,days:r.days,text:r.text,version:CALC_VERSION}});
+      if(await patch(l.id,{deals:[...(l.deals||[]),d],history:CRM.mergeHistory(l,[{d:today(),k:"money",t:`Смета «${title}»: от ${rub(r.total)}`,ts:Date.now()*1000}])})){open={id:l.id};renderLayer();toast("Смета записана в проект")}return}
+    case"savefields":{const f=readFields(),d={};
+      const oldRef=l.ref&&typeof l.ref==="object"?l.ref:{};
+      f.ref=(f.ref.service===(oldRef.service||"")&&f.ref.registered===!!oldRef.registered)?l.ref:{...oldRef,...f.ref,...(f.ref.registered&&!oldRef.registered?{date:today()}:{})};
+      for(const[k,v]of Object.entries(f)){if(k==="status")continue;if(k==="ref"){if(v!==l.ref)d.ref=v;continue}if(JSON.stringify(v??"")!==JSON.stringify(l[k]??(k==="aliases"?[]:"")))d[k]=v}
+      if(f.status!==l.status){const sp=CRM.statusPatch({...l,nextTouch:f.nextTouch||l.nextTouch},f.status,R());Object.assign(d,sp);if(f.nextTouch&&f.nextTouch!==l.nextTouch&&!["lost","skip","paid"].includes(f.status))d.nextTouch=f.nextTouch}
+      if(!f.name){toast("Впишите имя");return}
+      if(!Object.keys(d).length){toast("Изменений нет");return}
+      if(await patch(l.id,d))toast("Сохранено");return}
+    case"trash":if(await patch(l.id,{deleted:Date.now(),history:CRM.mergeHistory(l,[{d:today(),k:"status",t:"Перенесён в корзину",ts:Date.now()*1000}])})){toast("В корзине, вернуть можно там");open=null;renderLayer()}return;
+    case"restore":if(await patch(l.id,{deleted:null,history:CRM.mergeHistory(l,[{d:today(),k:"status",t:"Возвращён из корзины",ts:Date.now()*1000}])}))toast("Возвращено");return;
+    case"purge":if(!open.purge){open={...open,purge:true};renderLayer();setTimeout(()=>{if(open&&open.purge){open={id:open.id};renderLayer()}},3500);return}
+      if(demo){all=all.filter(x=>x.id!==l.id)}else try{await db.collection("leads").doc(l.id).delete()}catch(e){fail(e);return}
+      open=null;renderLayer();toast("Удалено навсегда");return;
+    case"create":{const f=readFields();if(!f.name){toast("Впишите имя");return}
+      const dups=CRM.findDupes(all,{product:f.product,contact:f.contact});
+      if(dups.length&&!open.dupOk){const w=$("nDup");w.hidden=false;w.textContent="Уже есть: "+dups.slice(0,3).map(x=>x.name+" — "+(CRM.ST[x.status]||x.status)+(x.deleted?", в корзине":"")).join("; ")+". Нажмите «Добавить» ещё раз, если это другой человек.";open.dupOk=true;return}
+      const base={...f,touches:0,lastTouch:null,created:Date.now(),notes:"",history:[{d:today(),k:"status",t:"Добавлен в базу",ts:Date.now()*1000}]};
+      const s=f.status;base.status="new";Object.assign(base,s!=="new"?CRM.statusPatch(base,s,R()):{});base.status=s;if(f.nextTouch)base.nextTouch=f.nextTouch;
+      const nid="l"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+      if(await addLead(nid,base)){open={id:nid};renderLayer();toast("Клиент добавлен")}return}
+    case"savesettings":{const n=id=>Math.max(0,Number($(id).value)||0);
+      await saveConfig({goal:n("sGoal"),rules:{tgbot:{check:n("rCheck")},default:{remind:n("rRemind"),close:n("rClose")},talk:n("rTalk"),later:n("rLater"),demoGap:n("rDemo"),demoMax:rules().demoMax}});toast("Настройки сохранены");return}
+    case"view":ui.view=b.dataset.v;ui.funnel=null;render();return;
+    case"fundsetopen":ui.fundSet=!ui.fundSet;render();return;
+    case"fundsave":{const c=Number($("fsC").value)||0,g=Number($("fsG").value)||0,d=$("fsD").value||today();
+      if(!c&&!g){toast("Впишите сумму в подушку или на цель");return}
+      const F=fund();await saveConfig({fund:{...(config.fund||{}),saves:[...F.saves,{d,cush:c,goal:g,t:$("fsT").value.trim().slice(0,120),ts:Date.now()}]}});toast("Записано в фонд");return}
+    case"funddel":{const F=fund(),i=Number(b.dataset.i);if(!F.saves[i])return;
+      if(fundDelArm!==i){fundDelArm=i;b.textContent="Точно удалить?";setTimeout(()=>{if(fundDelArm===i){fundDelArm=null;render()}},3500);return}
+      fundDelArm=null;await saveConfig({fund:{...(config.fund||{}),saves:F.saves.filter((_,j)=>j!==i)}});toast("Запись удалена");return}
+    case"fundset":{const F=fund(),n=id=>Math.max(0,Number($(id).value)||0);
+      const items=F.items.map((it,i)=>({title:$("fIt"+i).value.trim()||it.title,price:n("fPr"+i)}));
+      await saveConfig({fund:{...(config.fund||{}),life:n("fLife"),cushM:Number($("fCush").value)||2,check:Math.max(1000,n("fCheck")),tax:n("fTax"),months:Math.max(1,Math.min(24,n("fMonths")||6)),
+        start:$("fStart").value||F.start,supp:n("fSupp"),variant:$("fVar").value,items,saves:F.saves}});toast("Настройки фонда сохранены");return}
+    case"export":{if(!downloads)return;const d=new Date();const name=`srm-tehspeca_${today()}_${String(d.getHours()).padStart(2,"0")}-${String(d.getMinutes()).padStart(2,"0")}.json`;
+      try{await downloads.save({filename:name,data:new Blob([JSON.stringify({exportedAt:d.toISOString(),config,tasks,leads:all.map(({id,...data})=>({id,data}))},null,1)],{type:"application/json"})});toast("Копия скачана")}catch(e){toast(e&&e.code==="declined"?"Скачивание отменено":"Не скачалось")}return}
+    case"csv":{if(!downloads)return;
+      const cols=[["id","id"],["Имя","name"],["Ниша","niche"],["Источник",l=>srcName(l.source)],["Статус",l=>CRM.ST[l.status]||l.status],["Контакт","contact"],["Продукт","product"],["Боль","pain"],["Договорились","agreed"],["Причина","reason"],["Касаний","touches"],["Последнее касание","lastTouch"],["Следующее касание","nextTouch"],["Проекты",l=>(l.deals||[]).map(d=>`${d.title} ${d.sum} (${d.status})`).join(" | ")],["Номер","clientNo"],["Создан",l=>l.created?new Date(l.created).toISOString().slice(0,10):""],["В корзине",l=>l.deleted?"да":""],["Заметки","notes"]];
+      const cell=v=>{v=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[";\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+      const lines=[cols.map(c=>cell(c[0])).join(";"),...all.map(l=>cols.map(([,k])=>cell(typeof k==="function"?k(l):l[k])).join(";"))];
+      try{await downloads.save({filename:`srm-tehspeca_${today()}.csv`,data:new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv"})});toast("Таблица скачана")}catch(e){toast(e&&e.code==="declined"?"Скачивание отменено":"Не скачалось")}return}
+  }
+}
+document.addEventListener("click",e=>{
+  const nav=e.target.closest(".nav");if(nav){ui.view=nav.dataset.view;ui.funnel=null;render();return}
+  const b=e.target.closest("[data-act]");if(!b)return;
+  if(b.dataset.act==="overlay"&&e.target!==b)return;
+  if(b.dataset.act==="overlay"){open=null;renderLayer();return}
+  if(b.tagName==="INPUT"&&b.type==="checkbox"&&b.dataset.act==="done"){act("done",b);return}
+  if(b.tagName==="INPUT")return;
+  act(b.dataset.act,b);
+});
+document.addEventListener("toggle",e=>{if(e.target.id==="dFields"&&open)open.details=e.target.open},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open){open=open.calc||open.ask||open.newDeal?{id:open.id}:null;renderLayer()}});
+document.addEventListener("input",e=>{
+  const t=e.target;if(t.closest&&t.closest("#layer"))t.dataset.dirty="1";
+  if(t.id==="q"){ui.q=t.value;ui.funnel=null;render()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="fVar"&&CRM.FUND_PRESETS[t.value]){CRM.FUND_PRESETS[t.value].forEach((it,i)=>{if($("fIt"+i))$("fIt"+i).value=it.title;if($("fPr"+i))$("fPr"+i).value=it.price});return}
+  if(t.id==="fSrc"){ui.src=t.value;render()}else if(t.id==="fNiche"){ui.niche=t.value;render()}else if(t.id==="fMonth"){ui.month=t.value;render()}
+  else if(t.id==="cPlat"||t.id==="cPkg"||t.id==="cUrg"||t.id==="cCase"||t.id==="cDed"||t.id==="cSup"||t.dataset.opt||t.dataset.cnt){
+    calcState={...calcState,platform:$("cPlat").value,pkg:$("cPkg").value,urgent:$("cUrg").checked,caseDeal:$("cCase").checked,deduct:$("cDed").checked,support:$("cSup").value,opts:{}};
+    document.querySelectorAll("[data-opt]").forEach(cb=>{if(cb.checked){const c=$("cn-"+cb.dataset.opt);calcState.opts[cb.dataset.opt]=c?Number(c.value)||1:1}});
+    const title=$("cTitle")?$("cTitle").value:"";if(open&&open.calc)open.calcTitle=title;
+    if(open&&open.calc)renderLayer();else render();
+  }
+});
+
+/* ---------- данные ---------- */
+function demoData(){
+  const t=today(),d=n=>CRM.addDays(t,n),h=(n,k,x)=>({d:d(n),k,t:x,ts:(Date.now()+n*864e5)*1000});
+  all=[
+    {id:"ex1",name:"Ольга, нутрициолог",source:"vk",niche:"Нутрициолог",status:"wait",touches:2,lastTouch:d(-3),nextTouch:t,contact:"vk.com/example",pain:"Подарок новым подписчикам выдаёт руками",history:[h(-5,"touch","Первое сообщение"),h(-3,"touch","Напоминание")]},
+    {id:"ex2",name:"Анна, психолог",source:"tgbot",niche:"Психолог",status:"talk",touches:3,lastTouch:d(-1),nextTouch:t,contact:"@example_anna",pain:"Записи на консультации теряются в личке",agreed:"Бот записи, 15 000 ₽, предоплата 50%",deals:[{id:"d1",title:"Бот записи",sum:15000,status:"prepaid",prepay:7500,prepayAt:d(-2)}],history:[h(-4,"reply","Ответила: интересно, сколько стоит?"),h(-2,"money","Предоплата 7 500 ₽"),h(0,"draft","Скину схему бота сегодня вечером")]},
+    {id:"ex3",name:"Ирина, коуч",source:"inbound",niche:"Коуч",status:"paid",touches:5,lastTouch:d(-4),deals:[{id:"d2",title:"Бот-подарок по кодовому слову",sum:3000,status:"paid",restAt:d(-4),rest:3000}],history:[h(-10,"status","Договор"),h(-4,"money","Оплачено 3 000 ₽")]},
+    {id:"ex4",name:"Марина, онлайн-школа английского",source:"kwork",niche:"Онлайн-школа",status:"demo",touches:2,demoTouches:1,lastTouch:d(-2),nextTouch:d(1),contact:"kwork.ru/example",pain:"Пробные уроки записывают вручную",history:[h(-3,"touch","Отклик на заказ"),h(-2,"status","Скинул демо")]},
+    {id:"ex5",name:"Светлана, стилист",source:"vk",niche:"Стилист",status:"contract",touches:4,lastTouch:d(-1),nextTouch:d(2),agreed:"Закрытый клуб с подпиской, 25 000 ₽",deals:[{id:"d3",title:"Бот закрытого клуба",sum:25000,status:"contract",deadline:d(10)}],history:[h(-6,"reply","Хочу клуб по подписке"),h(-1,"status","Договор подписан")]},
+    {id:"ex6",name:"Дмитрий, фитнес-тренер",source:"tgbot",niche:"Тренер",status:"ready",touches:0,contact:"@example_fit",pain:"Ищет бота для марафона",history:[]},
+    {id:"ex7",name:"Екатерина, таролог",source:"vk",niche:"Таролог",status:"new",touches:0,contact:"vk.com/example2",history:[]},
+    {id:"ex8",name:"Юлия, репетитор",source:"inbound",niche:"Репетитор",status:"delivered",touches:6,lastTouch:d(-2),deals:[{id:"d4",title:"Бот анкеты для родителей",sum:8000,status:"delivered",prepay:4000,prepayAt:d(-12)}],history:[h(-2,"status","Сдан, жду остаток 4 000 ₽")]},
+    {id:"ex9",name:"Алексей, курс по фото",source:"kwork",niche:"Онлайн-курс",status:"later",touches:2,lastTouch:d(-7),nextTouch:d(14),reason:"Запуск курса в феврале",history:[h(-7,"reply","Вернёмся после Нового года")]},
+    {id:"ex10",name:"Наталья, мастер маникюра",source:"vk",niche:"Бьюти",status:"lost",touches:2,lastTouch:d(-9),reason:"Не ответила на сообщение и напоминание",history:[]},
+  ];
+  tasks=[{id:"tx1",leadId:"ex2",title:"Отправить схему бота",kind:"task",due:t,time:"19:00"},{id:"tx2",leadId:"ex8",title:"Напомнить про остаток",kind:"task",due:d(1)},{id:"tx3",leadId:"ex5",title:"Созвон по текстам клуба",kind:"call",due:d(2),time:"12:00"}];
+  config={goal:150000};
+  all=all.map(CRM.normalize);
+}
+render();
+(async()=>{try{downloads=await window.claude?.use?.("downloads")}catch(e){downloads=null}if(downloads&&ui.view==="clients")render()})();
+(async()=>{
+  try{db=await window.claude?.use?.("db")}catch(e){db=null}
+  if(!db){demo=true;demoData();$("conn").textContent="Демо-версия: клиенты вымышленные, изменения не сохраняются";ready=true;render();return}
+  $("conn").textContent="База подключена, всё сохраняется само";
+  let got=0;const done=()=>{if(++got>=1){ready=true}};
+  db.collection("leads").onSnapshot(s=>{all=s.docs.map(d=>CRM.normalize({...d.data(),id:d.id}));done();render()},e=>{$("conn").textContent=`Связь с базой прервалась (код ${e&&e.code}). Обновите страницу.`});
+  db.collection("tasks").onSnapshot(s=>{tasks=s.docs.map(d=>CRM.normalizeTask({...d.data(),id:d.id}));render()},()=>{});
+  db.doc("config/main").onSnapshot(s=>{config=s.exists&&s.data()&&typeof s.data()==="object"?s.data():{};render()},()=>{});
+})();
+</script>
