@@ -580,10 +580,10 @@ label.f input,label.f select{width:100%}
     return { money, wrote: wroteL.length, touches, replied, paidCount, avg: paidCount ? Math.round(money.total / paidCount) : 0 };
   };
 
-  /* ---------- фонд: подушка + цель (iPhone, PS5) ---------- */
+  /* ---------- фонд: подушка + цель ---------- */
   CRM.FUND_PRESETS = {
-    A: [{ title: "iPhone 17 Pro", price: 96000 }, { title: "iPhone 17 Pro", price: 96000 }, { title: "PS5 Slim", price: 53000 }],
-    B: [{ title: "iPhone 17", price: 71000 }, { title: "iPhone 17", price: 71000 }, { title: "PS5 Slim", price: 53000 }],
+    A: [{ title: "Новый ноутбук", price: 150000 }, { title: "Курс по продажам", price: 40000 }],
+    B: [{ title: "Новый ноутбук", price: 120000 }, { title: "Курс по продажам", price: 40000 }],
   };
   CRM.FUND_DEFAULT = { life: 130000, cushM: 2, check: 15000, tax: 4, months: 6, start: "2026-12", supp: 0, variant: "B", items: CRM.FUND_PRESETS.B, saves: [] };
   CRM.fundOf = function (config) {
@@ -1436,16 +1436,16 @@ function fundSettings(F){
       <label class="f">Срок, месяцев<input id="fMonths" type="number" inputmode="numeric" value="${F.months}"></label>
       <label class="f">Первый месяц<input id="fStart" type="month" value="${esc(F.start)}"></label>
       <label class="f">Сопровождение в месяц, ₽<input id="fSupp" type="number" inputmode="numeric" value="${F.supp}"></label>
-      <label class="f">Вариант<select id="fVar"><option value="B"${F.variant==="B"?" selected":""}>Б: 2 × iPhone 17 + PS5</option><option value="A"${F.variant==="A"?" selected":""}>А: 2 × iPhone 17 Pro + PS5</option><option value="custom"${F.variant==="custom"?" selected":""}>Свой</option></select></label>
+      <label class="f">Вариант<select id="fVar"><option value="B"${F.variant==="B"?" selected":""}>Б: базовый ноутбук + курс</option><option value="A"${F.variant==="A"?" selected":""}>А: мощный ноутбук + курс</option><option value="custom"${F.variant==="custom"?" selected":""}>Свой</option></select></label>
       ${F.items.map((it,i)=>`<label class="f">Покупка ${i+1}<input id="fIt${i}" value="${esc(it.title)}"></label><label class="f">Цена ${i+1}, ₽<input id="fPr${i}" type="number" inputmode="numeric" value="${it.price}"></label>`).join("")}
     </div>
-    <div class="row"><button class="btn" data-act="fundset">Сохранить</button><span class="note">Цены ноябрь 2026, Нячанг: iPhone 17 около 22 млн донгов, 17 Pro 256 ГБ около 30 млн, PS5 Slim около 16,8 млн.</span></div></section>`;
+    <div class="row"><button class="btn" data-act="fundset">Сохранить</button><span class="note">Цели и суммы в демо вымышленные.</span></div></section>`;
 }
 function viewSettings(){
   const r=rules();
   return header("Настройки")+`<section class="card" style="display:grid;gap:14px;max-width:720px">
     <div class="f2"><label class="f">Цель месяца, ₽<input id="sGoal" type="number" inputmode="numeric" value="${goal()}"></label></div>
-    <p class="note">Накопления на iPhone и PS5 теперь в разделе «Фонд».</p>
+    <p class="note">Накопления на цели теперь в разделе «Фонд».</p>
     <h2>Правила касаний, дней</h2>
     <div class="f2"><label class="f">Холодные (ВК и др.): напоминание Н1 через<input id="rRemind" type="number" value="${Number(r.default.remind)||0}"></label>
     <label class="f">…закрыть после Н1 через<input id="rClose" type="number" value="${Number(r.default.close)||0}"></label>
